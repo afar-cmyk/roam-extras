@@ -1,14 +1,8 @@
 # Roam Extras
 
-**Small, thoughtful add-ons for [Pi Roam](https://pi.dev)** — the ones that make the sidebar feel like *yours*.
+**Small, thoughtful add-ons for Pi Roam** — the ones that make the sidebar feel like *yours*.
 One repository, many plugins: every folder under [`plugins/`](plugins/) is an independent plugin you can switch on or
-off from Pi Roam's **Plugins** page (in Spanish, *Complementos*).
-
-> **Resumen en español**: add-ons para la página de Pi Roam. Este repositorio contiene varios plugins independientes
-> bajo `plugins/`. El primero, **Projects group**, añade un grupo **Proyectos** a la barra lateral: crea proyectos a
-> partir de carpetas, agrupa sus conversaciones, colorea sus carpetas, y permite configurarlos, archivarlos o
-> eliminarlos con métodos nativos de Pi Roam. Se instala con
-> `pi-roam plugin install git:github.com/afar-cmyk/roam-extras`.
+off from Pi Roam's **Plugins** page.
 
 ---
 
@@ -27,8 +21,7 @@ off from Pi Roam's **Plugins** page (in Spanish, *Complementos*).
 pi-roam plugin install git:github.com/afar-cmyk/roam-extras
 ```
 
-Or on Pi Roam's page: **Plugins** (Complementos) → **Add plugin** → paste
-`git:github.com/afar-cmyk/roam-extras`.
+Or on Pi Roam's page: **Plugins** → **Add plugin** → paste `git:github.com/afar-cmyk/roam-extras`.
 
 Then open the coding app. The sidebar gets a **Projects** group between *Archive* and *Global*:
 
@@ -37,10 +30,10 @@ Then open the coding app. The sidebar gets a **Projects** group between *Archive
   Search
   Archive
 Projects                    +  v
-  [folder] pi-roam-addons     +  v
+  [folder] my-project         +  v
     My first conversation
     Another conversation
-    ... Mostrar 3 más v
+    ... Show 3 more v
 Global
   AGENTS.md files
   ...
@@ -59,25 +52,25 @@ Global
 
 ### A sidebar that reads well
 - Conversations live **under their project**; Global's own conversations stay at the top as always.
-- Projects are **foldable** (the folder icon shows open/closed; the caret `v` / `>` shows the state). Clicking the
-  project's name folds or unfolds it — it never navigates away by accident.
+- Projects are **foldable** (the folder icon shows open/closed; the caret shows the state). Clicking the project's name
+  folds or unfolds it — it never navigates away by accident.
 - Only the **5 most recently active** conversations of a project are shown; the rest wait behind a quiet
-  `── Mostrar N más v ──` line (which becomes `Mostrar menos ^` when all are shown).
-- **Hierarchy at a glance**: project rows sit back (≈40 % opacity) while conversations stay at full strength; pointing
-  at or focusing a project brings it to 100 %. On a desktop, the **+** and **⋯** buttons appear on hover/focus and fade
-  away ~350 ms after you leave; carets are always visible. Touch screens show everything full.
+  `── Show N more v ──` line (which becomes `Show less ^` when all are shown).
+- **Hierarchy at a glance**: project rows sit back (about 40 % opacity) while conversations stay at full strength;
+  pointing at or focusing a project brings it to 100 %. On a desktop, the **+** and **⋯** buttons appear on hover/focus
+  and fade away ~350 ms after you leave; carets are always visible. Touch screens show everything full.
 - **Folder colour**: click a project's folder icon to pick a colour from a small grid (Pi Roam's own palette: default,
   blue, orange, red, teal, green, yellow, pink, salmon, brown). It is a **personal mark** — only you see it, and it
-  follows you across devices. The pencil tooltip on hover says *Cambiar color*.
+  follows you across devices. The pencil tooltip on hover says *Change color*.
 
 ### Managing a project — the ⋯ menu
 Each project has **⋯** with three actions:
 
 | Action | What it does |
 | --- | --- |
-| **Configuración** (Settings) | Opens the project settings window (below). |
-| **Archivar proyecto** | Native archive: the project and its conversations move to *Archive*, where clicking the project restores it (expanded) back into **Projects**. |
-| **Eliminar** | Native delete, with a safety net (below). |
+| **Settings** | Opens the project settings window (below). |
+| **Archive project** | Native archive: the project and its conversations move to *Archive*, where clicking the project restores it (expanded) back into **Projects**. |
+| **Delete** | Native delete, with a safety net (below). |
 
 ### The project settings window
 A clean modal headed by the **project's name** with a **pencil**:
@@ -86,21 +79,21 @@ A clean modal headed by the **project's name** with a **pencil**:
   **Escape** cancels just the edit. *Clicking the name itself does nothing.*
 - **Folder colour**: the same 10-swatch grid.
 - **Session defaults** (in one grouped card, with a two-line italic note):
-  - **Modelo** and **Razonamiento** (Pi Roam's `ModelPicker`),
-  - **Carpeta** (session folder choice, native `LocationPicker`),
-  - **Compartida con las personas de aquí** (shared switch).
-- **Borradores**: name, colour *and* the Session defaults above are **drafts** until you press **Guardar**
-  (`setFields`, `setName`, mark write — native calls). **Cancelar**, Escape or clicking outside discards everything.
-- At the foot: **Eliminar** (quiet, red) on the left; **Cancelar** and **Guardar** on the right. Configuración is
-  *Settings*; *Archive* and *Delete* live in the ⋯ menu and act at once.
+  - **Model** and **Reasoning** (Pi Roam's `ModelPicker`),
+  - **Folder** (session folder choice, native `LocationPicker`),
+  - **Shared with people here** (shared switch).
+- **Drafts**: name, colour *and* the Session defaults above are **drafts** until you press **Save**
+  (`setFields`, `setName`, mark write — native calls). **Cancel**, Escape or clicking outside discards everything.
+- At the foot: **Delete** (quiet, red) on the left; **Cancel** and **Save** on the right. *Archive* and *Delete* live
+  in the ⋯ menu and act at once.
 
 ### Deleting safely
-Press **Eliminar** (from ⋯ or from the settings window) and Pi Roam's native confirm sheet appears:
+Press **Delete** (from ⋯ or from the settings window) and Pi Roam's native confirm sheet appears:
 
 - **By default only the project is deleted**: its conversations (and any other space inside) are **moved up to Global**
   using the native `moveWorkspace` — nothing is lost. They keep working, now under Global.
-- Tick **«Eliminar también sus N conversaciones»** and the native warning appears: everything inside is deleted with
-  the project (irreversible), in one native `removeWorkspace` commit.
+- Tick **"Delete its N conversations too"** and the native warning appears: everything inside is deleted with the
+  project (irreversible), in one native `removeWorkspace` commit.
 - No permission to move spaces inside? The sheet says so and offers the checkbox.
 
 ### Archive behaves like Pi Roam
@@ -119,7 +112,7 @@ behaviour: click restores and opens.
   and conversations stay exactly where they were (you still see them in Pi Roam's own tree). Turn it back on and your
   colours come back.
 - **Small screens and keyboards**: every control is a real `<button>` with visible focus, `aria-expanded`/`aria-pressed`
-  where it applies, and tooltips/aria labels in Spanish and English.
+  where it applies, and tooltips/aria labels in English and Spanish.
 - **Pi Roam's own UI is reused** wherever possible: folder picker, model/thinking picker, location picker, switches,
   headers, icons, design tokens. This plugin only replaces the rail's *view*.
 
@@ -131,7 +124,7 @@ behaviour: click restores and opens.
 | --- | --- |
 | Install | `pi-roam plugin install git:github.com/afar-cmyk/roam-extras` or **Add plugin** on the Plugins page |
 | Update | **Check updates / Update** on the Plugins page, or `pi-roam plugin update` |
-| Turn one plugin off | The switch next to its row on the Plugins page (Complementos) — instant, no restart |
+| Turn one plugin off | The switch next to its row on the Plugins page — instant, no restart |
 | Remove the source | Remove it on the Plugins page; data stays |
 
 Requirements: a Pi Roam installation with its shipped `pi.coding` and `pi.sessions` plugins. For development you also
@@ -207,8 +200,8 @@ a maker `plugin.ts` and facets by filename (`web.tsx`, `server.ts`, …). Web fa
   name, so names fit more text. Conversation names inside projects clamp at `20.8ch`; Global's are untouched.
 - Project rows fade to 0.4 opacity on hover-capable viewports ≥48rem unless hovered/focused/open; `+`/`⋯` reveal on
   interaction (350 ms linger); carets always visible.
-- Settings modal uses Elanor's `Modal` directly (40rem, blur backdrop) because the sheet's title had to be the
-  editable project name; it does not push a browser history entry.
+- Settings modal uses Elanor's `Modal` directly (40rem, blur backdrop) because its heading is the editable project
+  name; it does not push a browser history entry.
 
 **Add a new plugin to this repository**
 1. `plugins/<short-name>/` with `plugin.json` (`"name": "roam-extras.<short-name>"`, version, title, description,
