@@ -45,13 +45,11 @@
 	cursor: pointer;
 }
 
-/* A quote in a sent message keeps a blank line's room from the text around it (the transcript's message body gives
- * its blocks only 4px and drops the blank lines the person typed between a paragraph and a quote, which read as no
- * break at all beside a quote box). One line of the message's text: `gap-large` is 1.5rem. */
+/* A quote in a sent message keeps a blank line's room before it (the transcript's message body gives its blocks
+ * only 4px and drops the blank line the person typed before a quote, which read as no break at all beside the quote
+ * box). Only before: a quote at the top of a message keeps none, and after a quote the transcript's own paragraph gap
+ * stays, with no artificial break before the comment that follows it. One line of the message's text: `gap-large`
+ * is 1.5rem. */
 [data-transcript-user] blockquote[data-transcript-quoted]:not(:first-child) {
 	margin-block-start: var(--semantic-dimension-space-gap-large);
-}
-
-[data-transcript-user] blockquote[data-transcript-quoted]:not(:last-child) {
-	margin-block-end: var(--semantic-dimension-space-gap-large);
 }
