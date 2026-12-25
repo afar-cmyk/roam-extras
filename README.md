@@ -13,19 +13,9 @@ One repository, many independent plugins under [`plugins/`](plugins/) — switch
 
 A **Projects** group in the coding rail, between *Archive* and *Global*.
 
-```text
-+ New
-  Search
-  Archive
-Projects                    +  v
-  [folder] my-project         +  v
-    My first conversation
-    Another conversation
-    ... Show 3 more v
-Global
-  AGENTS.md files
-  ...
-```
+![Roam Extras: the Projects group in the Pi Roam sidebar, with one expanded project showing its conversations and another folded](docs/sidebar.svg)
+
+*Example sidebar: two sample projects — `my-project` is expanded (showing its conversations and a quiet "Show 3 more" line), `website-redesign` is folded. Global's own things stay as in stock Pi Roam.*
 
 - **Projects from folders** — press **+** in *Projects*, pick an existing folder or create one with Pi Roam's folder
   picker, and the project takes its name. Its conversations start in that folder and inherit its Session defaults.
