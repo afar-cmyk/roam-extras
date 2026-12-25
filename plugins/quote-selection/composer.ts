@@ -4,7 +4,7 @@
 
 import type { ComposerHandle, ComposerSegment } from "@earendil-works/pi-roam/v1/web/transcript";
 import type { RefObject } from "react";
-import { quoteKey, type SelectedQuote } from "./selection.ts";
+import { elementOf, quoteKey, type SelectedQuote } from "./selection.ts";
 
 /** The composer ref each mounted `AttachDrop` zone holds (the zone is the element, the ref the composer's handle). */
 const zones = new WeakMap<Element, RefObject<ComposerHandle | null>>();
@@ -20,6 +20,36 @@ export function registerComposerZone(zone: Element, to: RefObject<ComposerHandle
 /** The composer of the conversation `zone` (an `[data-attach-drop]` element) belongs to, if it has one. */
 export function composerOfZone(zone: Element | null): ComposerHandle | null {
 	return zone === null ? null : (zones.get(zone)?.current ?? null);
+}
+
+/**
+ * The composer a selection's quote goes into. A selection in an answer has its own `AttachDrop` zone; one in the
+ * steps view (no drop zone of its own) goes to the main conversation's composer of its session frame — the transcript
+ * pane's (`[data-pane="transcript"]`, or kept `[data-pane-kept="transcript"]`), else the only one the frame has.
+ * A steps sheet portalled outside the frame falls back to the page's transcript composer.
+ */
+export function composerForQuote(quote: SelectedQuote): ComposerHandle | null {
+	const direct = composerOfZone(quote.zone);
+	if (direct !== null) return direct;
+	const node = elementOf(quote.range.commonAncestorContainer);
+	if (node === null) return null;
+	const frame = node.closest("[data-coding-session]");
+	if (frame !== null) return mainComposerIn(frame);
+	return mainComposerIn(node.ownerDocument);
+}
+
+/** The main conversation's composer in `scope`: its transcript pane's zone, else any zone there (no pane grid). */
+function mainComposerIn(scope: ParentNode): ComposerHandle | null {
+	const transcript = scope.querySelector('[data-pane="transcript"], [data-pane-kept="transcript"]');
+	if (transcript !== null) {
+		const zone = transcript.querySelector("[data-attach-drop]");
+		return zone === null ? null : composerOfZone(zone);
+	}
+	for (const zone of scope.querySelectorAll("[data-attach-drop]")) {
+		const composer = composerOfZone(zone);
+		if (composer !== null) return composer;
+	}
+	return null;
 }
 
 /**

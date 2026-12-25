@@ -79,9 +79,31 @@ export function markdownOfSelection(text: string, code: boolean): string {
 	return `${fence}\n${selected}\n${fence}`;
 }
 
+/** The steps view (`[data-transcript-steps]` holding a run's spot) `node` is in, if any. */
+function stepsRootOf(node: Node | null | undefined): Element | null {
+	const root = elementOf(node)?.closest("[data-transcript-steps]") ?? null;
+	return root !== null && (root.getAttribute("data-transcript-steps") ?? "") !== "" ? root : null;
+}
+
+/** Whether both ends of `range` are in one answer's Markdown body (not dragged from one answer into another). */
+function inAnswerBody(range: Range): boolean {
+	const start = markdownOf(range.startContainer);
+	const end = markdownOf(range.endContainer);
+	if (start === null || end === null) return false;
+	const answer = start.closest("[data-transcript-answer]");
+	return answer !== null && answer === end.closest("[data-transcript-answer]");
+}
+
+/** Whether both ends of `range` are in one run's steps view (its thoughts, notes and calls opening to their text). */
+function inStepsView(range: Range): boolean {
+	const start = stepsRootOf(range.startContainer);
+	return start !== null && start === stepsRootOf(range.endContainer);
+}
+
 /**
  * The quote `selection` asked for, or `null` when there is none to quote: an empty selection, or one not inside a
- * transcript answer's Markdown (so selecting a message, a tool card, or outside the conversation does nothing).
+ * transcript answer's Markdown or a run's steps view (so selecting a message, a rail row, or outside those does
+ * nothing).
  */
 export function selectedQuote(selection: Selection | null): SelectedQuote | null {
 	if (selection === null || selection.rangeCount === 0 || selection.isCollapsed) return null;
@@ -89,12 +111,7 @@ export function selectedQuote(selection: Selection | null): SelectedQuote | null
 	if (range.collapsed) return null;
 	const text = selection.toString();
 	if (text.trim() === "") return null;
-	const start = markdownOf(range.startContainer);
-	const end = markdownOf(range.endContainer);
-	if (start === null || end === null) return null;
-	// Both ends in the same answer (not dragged from one answer into another).
-	const answer = start.closest("[data-transcript-answer]");
-	if (answer === null || answer !== end.closest("[data-transcript-answer]")) return null;
+	if (!inAnswerBody(range) && !inStepsView(range)) return null;
 	const markdown = markdownOfSelection(text, sameCodeBlock(range) !== null);
 	if (markdown === "") return null;
 	return {

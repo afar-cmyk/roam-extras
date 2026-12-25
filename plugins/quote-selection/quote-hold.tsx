@@ -6,7 +6,7 @@ import { Button } from "@earendil-works/elanor-react";
 import { messages as transcriptMessages } from "@earendil-works/pi-roam/v1/transcript";
 import { createPortal, ReplyIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { composerOfZone, quoteInComposer } from "./composer.ts";
+import { composerForQuote, quoteInComposer } from "./composer.ts";
 import styles from "./quote-hold.module.css";
 import { jumpToQuote, jumpToQuoteText, quoteChipHostOf, quoteChipLabel, quoteElementOf } from "./quotes.ts";
 import { rangeRect, type SelectedQuote, selectedQuote } from "./selection.ts";
@@ -96,7 +96,9 @@ export function QuoteSelectionHold() {
 			if (chip === null) return;
 			const text = quoteChipLabel(chip);
 			if (text.trim() === "") return;
-			jumpToQuoteText(chip.closest("[data-attach-drop]") ?? chip.ownerDocument, text);
+			const scope =
+				chip.closest("[data-coding-session]") ?? chip.closest("[data-attach-drop]") ?? chip.ownerDocument;
+			jumpToQuoteText(scope, text);
 		};
 		document.addEventListener("click", onClick);
 		return () => document.removeEventListener("click", onClick);
@@ -104,7 +106,7 @@ export function QuoteSelectionHold() {
 
 	const quote = useCallback(() => {
 		if (shown !== null) {
-			const composer = composerOfZone(shown.quote.zone);
+			const composer = composerForQuote(shown.quote);
 			if (composer !== null) quoteInComposer(composer, shown.quote);
 		}
 		setShown(null);

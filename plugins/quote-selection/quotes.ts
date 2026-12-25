@@ -43,8 +43,9 @@ function isBefore(a: Element, b: Element): boolean {
 }
 
 /**
- * The range in an answer that `quote` quotes: answers before the message's bubble first (nearest first, the answer
- * that came just before it is the one it most likely answers), then any after it.
+ * The range a quote in a chat message quotes: answers before the message's bubble first (nearest first, the answer
+ * that came just before it is the one it most likely answers), then any after it; failing an answer, the steps view
+ * of the message's session (a quote of a thought lives there, not in an answer).
  */
 export function quoteSourceRange(quote: Element, quoteText: string): Range | null {
 	const owner = quote.closest("[data-transcript-user]");
@@ -55,15 +56,15 @@ export function quoteSourceRange(quote: Element, quoteText: string): Range | nul
 			const range = rangeInAnswer(answer, quoteText);
 			if (range !== null) return range;
 		}
-		return null;
+	} else {
+		const before = answers.filter((answer) => isBefore(answer, owner)).reverse();
+		const after = answers.filter((answer) => !isBefore(answer, owner));
+		for (const answer of [...before, ...after]) {
+			const range = rangeInAnswer(answer, quoteText);
+			if (range !== null) return range;
+		}
 	}
-	const before = answers.filter((answer) => isBefore(answer, owner)).reverse();
-	const after = answers.filter((answer) => !isBefore(answer, owner));
-	for (const answer of [...before, ...after]) {
-		const range = rangeInAnswer(answer, quoteText);
-		if (range !== null) return range;
-	}
-	return null;
+	return rangeInSteps(quote.closest("[data-coding-session]") ?? document, quoteText);
 }
 
 function rangeInAnswer(answer: Element, quoteText: string): Range | null {
@@ -71,17 +72,31 @@ function rangeInAnswer(answer: Element, quoteText: string): Range | null {
 	return markdown === null ? null : findQuoteRange(markdown, quoteText);
 }
 
+/** The range `text` covers in a run's steps view (a thought, a note, a call's opened text) within `scope`. */
+function rangeInSteps(scope: ParentNode, text: string): Range | null {
+	const roots = Array.from(scope.querySelectorAll<HTMLElement>("[data-transcript-steps]")).filter(
+		(root) => (root.getAttribute("data-transcript-steps") ?? "") !== "",
+	);
+	// Shown ones first, then the kept hidden ones (a tab not showing): the one the person reads is the one found.
+	const ordered = new Set([...roots.filter((root) => root.closest("[data-pane-kept]") === null), ...roots]);
+	for (const root of ordered) {
+		const range = findQuoteRange(root, text);
+		if (range !== null) return range;
+	}
+	return null;
+}
+
 /**
- * The range in `scope`'s answers that `text` quotes, latest answer first (a quote chip in the composer points at an
- * answer of its own conversation, and that answer is most often one of the last ones).
+ * The range in `scope` that `text` quotes: its answers, latest first (a quote chip in the composer points at a
+ * recent answer most often), else its steps views (a quoted thought).
  */
-export function quoteRangeAmongAnswers(scope: ParentNode, text: string): Range | null {
+export function quoteRangeInScope(scope: ParentNode, text: string): Range | null {
 	const answers = Array.from(scope.querySelectorAll<HTMLElement>("[data-transcript-answer]")).reverse();
 	for (const answer of answers) {
 		const range = rangeInAnswer(answer, text);
 		if (range !== null) return range;
 	}
-	return null;
+	return rangeInSteps(scope, text);
 }
 
 /** Scrolls the place `range` covers to the middle of its scroller (no smooth scroll when the reader asked for less). */
@@ -123,9 +138,9 @@ export function jumpToQuote(quote: Element, quoteText: string): boolean {
 	return true;
 }
 
-/** Scrolls to and highlights the answer `text` quotes among `scope`'s answers; false when nothing matched it. */
+/** Scrolls to and highlights the answer or step `text` quotes in `scope`; false when nothing matched it. */
 export function jumpToQuoteText(scope: ParentNode, text: string): boolean {
-	const range = quoteRangeAmongAnswers(scope, text);
+	const range = quoteRangeInScope(scope, text);
 	if (range === null) return false;
 	scrollToRange(range);
 	highlightRange(range);

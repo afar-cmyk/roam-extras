@@ -37,13 +37,13 @@ A **Projects** group in the coding rail, between *Archive* and *Global*.
 
 Quote just the part of an answer you select, and jump back to it from the quote.
 
-- **Quote a selection** — select text in the agent's answer and a **Quote** button appears beside it. It quotes only the
-  selected text into the composer as Pi Roam's quote chip (`Quoted response: …`), of every length, which removes
-  with Backspace and becomes a quote in the sent message. A selection inside a code block is quoted as a fenced code
-  block.
+- **Quote a selection** — select text in the agent's answer, or in a run's **Steps** view (a thought, a note, a
+  call's opened output), and a **Quote** button appears beside it. It quotes only the selected text into the
+  conversation's composer as Pi Roam's quote chip (`Quoted response: …`), of every length, which removes with
+  Backspace and becomes a quote in the sent message. A selection inside a code block is quoted as a fenced code block.
 - **Back to the source** — click a quote in a chat message, or the quote chip in the composer while writing, to
-  scroll to the words it quotes in the answer and highlight them for a moment (the built-in whole-answer quotes do
-  this too).
+  scroll to the words it quotes in the answer or opened step and highlight them for a moment (the built-in
+  whole-answer quotes do this too).
 
 ---
 

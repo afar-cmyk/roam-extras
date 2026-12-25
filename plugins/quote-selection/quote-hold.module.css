@@ -23,7 +23,7 @@
 	gap: calc(var(--semantic-dimension-space-control-gap-small) * 1.15);
 	padding-block: calc(var(--semantic-dimension-space-control-padding-block-small) / 2 * 1.15);
 	padding-inline: var(--semantic-dimension-space-control-padding-inline-small);
-	border-radius: var(--semantic-dimension-radius-medium);
+	border-radius: calc(var(--semantic-dimension-radius-medium) - 2px);
 	box-shadow:
 		var(--semantic-shadow-popup),
 		inset 0 0 0 var(--semantic-dimension-border-width-default) var(--semantic-color-border-primary);
@@ -43,4 +43,10 @@
 [data-transcript-quoted],
 [data-chip-kind="quote"] {
 	cursor: pointer;
+}
+
+/* A quote in a sent message keeps some room from the text around it, as the blank line the person left before it
+ * (the transcript's message body gives its blocks only 4px, which read as no break at all beside a quote box). */
+[data-transcript-user] blockquote[data-transcript-quoted] {
+	margin-block: var(--semantic-dimension-space-gap-small);
 }

@@ -1,14 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
-import { quoteInComposer } from "../composer.ts";
-import {
-	quoteChipHostOf,
-	quoteChipLabel,
-	quoteElementOf,
-	quoteRangeAmongAnswers,
-	quoteSourceRange,
-} from "../quotes.ts";
+import { composerForQuote, quoteInComposer, registerComposerZone } from "../composer.ts";
+import { quoteChipHostOf, quoteChipLabel, quoteElementOf, quoteRangeInScope, quoteSourceRange } from "../quotes.ts";
 import { fenceFor, markdownOfSelection, quoteKey, quoteLabel, selectedQuote } from "../selection.ts";
 import { collapse, findQuoteRange, findTextRange, mappedText } from "../text.ts";
 
@@ -246,10 +240,71 @@ test("a quote chip in the composer finds its answer in its own conversation, lat
 	`);
 	const zone = document.querySelector('[data-attach-drop="zone-1"]')!;
 	const articles = zone.querySelectorAll("article");
-	const range = quoteRangeAmongAnswers(zone, "The file is there");
+	const range = quoteRangeInScope(zone, "The file is there");
 	assert.ok(range);
 	assert.equal((range.startContainer.parentElement as Element).closest("article"), articles[2]);
-	assert.equal(quoteRangeAmongAnswers(zone, "Another conversation"), null);
+	assert.equal(quoteRangeInScope(zone, "Another conversation"), null);
+});
+
+test("a selection in a run's steps view (a thought) is quoted, without an AttachDrop zone of its own", () => {
+	const { document } = dom(`
+		<div data-transcript-steps="run-1"><p>I think the file is there.</p></div>
+		<div data-transcript-steps=""><p>This empty state is not a step.</p></div>
+	`);
+	const p = document.querySelector('[data-transcript-steps="run-1"] p')!;
+	const quote = selectedQuote(select(document, p.firstChild!, 8, p.firstChild!, 25));
+	assert.equal(quote?.markdown, "the file is there");
+	assert.equal(quote?.label, "the file is there");
+	assert.equal(quote?.zone, null);
+
+	const empty = document.querySelector('[data-transcript-steps=""] p')!;
+	assert.equal(selectedQuote(select(document, empty.firstChild!, 0, empty.firstChild!, 4)), null);
+});
+
+test("a quote from a steps view goes to its session frame's main transcript composer", () => {
+	const { document } = dom(`
+		<div data-coding-session="s1">
+			<div data-pane="transcript">
+				<div data-attach-drop="main">
+					<article data-transcript-answer="final"><div data-transcript-markdown><p>An answer.</p></div></article>
+				</div>
+			</div>
+			<div data-pane="steps"><div data-transcript-steps="run-1"><p>thought words</p></div></div>
+			<div data-pane="subagent"><div data-attach-drop="sub"><p>A subagent's composer.</p></div></div>
+		</div>
+	`);
+	const main = { name: "main" };
+	const sub = { name: "sub" };
+	registerComposerZone(document.querySelector('[data-attach-drop="main"]')!, { current: main } as never);
+	registerComposerZone(document.querySelector('[data-attach-drop="sub"]')!, { current: sub } as never);
+	const p = document.querySelector("[data-transcript-steps] p")!;
+	const quote = selectedQuote(select(document, p.firstChild!, 0, p.firstChild!, 13));
+	assert.ok(quote);
+	assert.equal(quote.markdown, "thought words");
+	assert.equal(composerForQuote(quote), main);
+});
+
+test("a quote chip of a thought finds it in the session's steps view when no answer holds it", () => {
+	const { document } = dom(`
+		<div data-coding-session="s1">
+			<div data-pane="transcript">
+				<article data-transcript-answer="final"><div data-transcript-markdown><p>An answer.</p></div></article>
+				<div data-transcript-user="own"><blockquote data-transcript-quoted="">the file is there</blockquote></div>
+			</div>
+			<div data-pane="steps"><div data-transcript-steps="run-1"><p>I think the file is there.</p></div></div>
+		</div>
+	`);
+	const frame = document.querySelector("[data-coding-session]")!;
+	const range = quoteRangeInScope(frame, "the file is there");
+	assert.ok(range);
+	assert.equal(collapse(range.toString()), "the file is there");
+	assert.ok((range.startContainer.parentElement as Element).closest("[data-transcript-steps]"));
+
+	const quote = document.querySelector("[data-transcript-quoted]")!;
+	const source = quoteSourceRange(quote, quote.textContent ?? "");
+	assert.ok(source);
+	assert.equal(collapse(source.toString()), "the file is there");
+	assert.ok((source.startContainer.parentElement as Element).closest("[data-transcript-steps]"));
 });
 
 test("a quote no loaded answer holds finds nothing", () => {
