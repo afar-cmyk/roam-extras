@@ -19,15 +19,17 @@
 	--button-fill: var(--semantic-color-background-fill-secondary);
 	--button-fill-hover: var(--semantic-color-background-fill-secondary-hover);
 	--button-fill-active: var(--semantic-color-background-fill-secondary-active);
-	--semantic-dimension-size-icon: var(--semantic-dimension-size-icon-small);
-	padding-block: calc(var(--semantic-dimension-space-control-padding-block-small) / 2);
-	padding-inline: var(--semantic-dimension-space-control-padding-inline-x-small);
+	--semantic-dimension-size-icon: calc(var(--semantic-dimension-size-icon-small) * 1.15);
+	gap: calc(var(--semantic-dimension-space-control-gap-small) * 1.15);
+	padding-block: calc(var(--semantic-dimension-space-control-padding-block-small) / 2 * 1.15);
+	padding-inline: var(--semantic-dimension-space-control-padding-inline-small);
 	border-radius: var(--semantic-dimension-radius-medium);
 	box-shadow:
 		var(--semantic-shadow-popup),
 		inset 0 0 0 var(--semantic-dimension-border-width-default) var(--semantic-color-border-primary);
 	color: var(--semantic-color-text-primary);
 	font: var(--semantic-typography-ui-secondary);
+	font-size: calc(var(--semantic-typography-ui-secondary-font-size) * 1.15);
 }
 
 ::highlight(roam-extras-quote-selection) {
