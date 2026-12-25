@@ -21,4 +21,5 @@ pi-roam plugin install git:github.com/afar-cmyk/roam-extras
 - Technical reference (extension points, native calls, visual rules): docs/how-it-works.md
 
 ## Requirements
-Pi Roam with shipped plugins pi.coding and pi.sessions. Node 26.15.1+ for pi-roam CLI development.
+Pi Roam with shipped plugins pi.coding, pi.sessions and pi.transcript. Node 26.15.1+ for pi-roam CLI and test
+development (jsdom tests fail under Node 24).

@@ -1,6 +1,6 @@
 # Roam Extras
 
-Small add-ons for **Pi Roam** that make the sidebar feel like yours.
+Small add-ons for **Pi Roam** that make it feel more yours.
 
 One repository, many independent plugins under [`plugins/`](plugins/) — switch each one on or off from Pi Roam's
 **Plugins** page, no restart needed.
@@ -55,10 +55,11 @@ pi-roam plugin install git:github.com/afar-cmyk/roam-extras
 
 Or on Pi Roam's page: **Plugins → Add plugin** → `git:github.com/afar-cmyk/roam-extras`.
 
-Update, turn off or remove it from the same **Plugins** page. Turning it off returns the stock sidebar and **never
-loses projects or conversations** — they are native Pi Roam workspaces and sessions.
+Update, turn off or remove it from the same **Plugins** page. Turning a plugin off restores Pi Roam's stock look
+and **never loses data** — projects and conversations are native Pi Roam workspaces and sessions, and quotes are
+plain message text.
 
-[**Detailed plugin guide →**](plugins/projects-group/README.md) · [**Technical guide (maintainers & LLMs) →**](docs/how-it-works.md) · [`llms.txt`](llms.txt)
+[**Projects group guide →**](plugins/projects-group/README.md) · [**Quote selection guide →**](plugins/quote-selection/README.md) · [**Technical guide (maintainers & LLMs) →**](docs/how-it-works.md) · [`llms.txt`](llms.txt)
 
 ---
 

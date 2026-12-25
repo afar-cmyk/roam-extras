@@ -10,7 +10,7 @@ Pi Roam plugins are plain ESM TypeScript/TSX source — no build step. A plugin 
 - `plugin.json` — manifest (name, version, title, description, icon, `requires`);
 - `plugin.ts` — `plugin("<name>")`, the maker of every name the plugin declares;
 - facets by filename — `web.tsx` (page), `server.ts` (server), `worker.ts` (session worker);
-- `messages.ts` — every text people read, one catalog per language Pi Roam's page speaks (`en`, `es`, `de`, `fr`, `ja`, `ko`, `zh-Hans`, `zh-Hant`; English first defines the keys and falls back);
+- `messages.ts` — every text people read, one catalog per language Pi Roam's page speaks (`en`, `es`, `de`, `fr`, `ja`, `ko`, `zh-Hans`, `zh-Hant`; English first defines the keys and falls back); when a plugin has no texts of its own it reuses another plugin's catalog (`quote-selection` reads `transcriptMessages`);
 - `README.md` / `CHANGELOG.md` / `docs/` / `test/`.
 
 The repository is one plugin source with several plugins: root `package.json` has
@@ -91,19 +91,19 @@ plugins/projects-group/
   `@earendil-works/pi-roam/v1/web/transcript`): every placed conversation view receives the composer's ref as
   `to: RefObject<ComposerHandle | null>`. Our replacement is the transcript's own drop zone (files and mentions dragged
   over a conversation, scrim, drop handling) with each zone registered in a `WeakMap<Element, RefObject<ComposerHandle>>`
-  by its `[data-attach-drop]` element. A selection finds its zone by walking up the DOM, then its composer's
-  `ComposerHandle.quote`.
+  by its `[data-attach-drop]` element. `composerForQuote(quote)` picks the composer: the selection's own zone when
+  it has one (an answer), else the main transcript composer of the session frame (a Steps selection — see the table).
 - **`pageHold(self, QuoteSelectionHold)`**: mounted for the page's life. Listens to `selectionchange` (and
   `pointerup`), reads the selection `Range`, and shows a **Quote** button (Elanor `Button`, label from
   `transcriptMessages` so it reads *Citar* in Spanish) in a body portal at the selection's end. Its CSS raises the
   `--button-fill*` variables over the Elanor secondary button's ghost fill (with the surface, an inset border and
-  the popup shadow) so it is an opaque pill over the selection; compact type and padding and a medium corner
-  radius make it small without being a full pill. A click on an element carrying `[data-transcript-quoted]` (the
-  `Message.Quote` the transcript's `SaidText` draws for a Markdown blockquote in a person's message) jumps back to the
-  answer it quotes. A click on a composer quote chip — the editor's `[data-chip-id]` around a
-  `[data-chip-kind="quote"]` host (Elanor's composer view keeps the chip object's id there) — reads the label from its
-  `<q>` and searches the answers of the same `[data-attach-drop]` conversation, latest first. Other chip kinds
-  (mentions, pastes, uploads) are left alone.
+  the popup shadow) so it is an opaque pill over the selection; the type, icon, gap and padding are scaled ×1.15
+  and the corner is `--semantic-dimension-radius-medium` (the owner asked to keep that radius). A click on an
+  element carrying `[data-transcript-quoted]` (the `Message.Quote` the transcript's `SaidText` draws for a Markdown
+  blockquote in a person's message) jumps back to the answer or step it quotes. A click on a composer quote chip —
+  the editor's `[data-chip-id]` around a `[data-chip-kind="quote"]` host (Elanor's composer view keeps the chip
+  object's id there) — reads the label from its `<q>` and searches the session frame's answers (latest first) and
+  then its steps views. Other chip kinds (mentions, pastes, uploads) are left alone.
 
 ### How the pieces work
 
@@ -131,23 +131,31 @@ plugins/quote-selection/
 ├─ web.tsx               page facet: replaces AttachDrop, pageHold
 ├─ attachments.tsx       AttachDrop replacement (drop zone + composer ref)
 ├─ attachments.module.css
-├─ composer.ts           zones by element → composer ref; composerOfZone()
-├─ selection.ts          Selection → Markdown quote, its zone, quoteKey
-├─ text.ts               answer DOM text mapping and quote range lookup
-├─ quotes.ts             quote element click → source range, scroll, highlight
-├─ quote-hold.tsx        page hold: Quote button + quote click handler
-├─ quote-hold.module.css
-└─ test/quote-selection.test.ts   DOM tests (jsdom)
+├─ composer.ts           zones by element → composer ref; composerForQuote(); quoteInComposer()
+├─ selection.ts          Selection (answer or Steps) → Markdown quote, label, zone, quoteKey
+├─ text.ts               DOM text mapping and quote range lookup (answers and steps)
+├─ quotes.ts             quote/chip click → source range (answers, then steps), scroll, highlight
+├─ quote-hold.tsx        page hold: Quote button + quote/chip click handler
+├─ quote-hold.module.css  button pill, ::highlight, quote spacing before the box
+├─ test/quote-selection.test.ts   DOM tests (jsdom)
+└─ test/jsdom.d.ts       local jsdom typings (no @types/jsdom installed)
 ```
 
 Tests use jsdom (the `jsdom` devDependency) and a local `test/jsdom.d.ts` (no `@types/jsdom` is installed); run them
-with the Node bundled with Pi Roam (26.15.1+) if the system Node is older.
+with the Node bundled with Pi Roam (26.15.1+) if the system Node is older (Node 24.7 fails to load jsdom under the
+test register).
+
+The transcript's message rendering is not ours to change: a sent quote chip becomes a Markdown blockquote and the
+transcript draws it as a `Message.Quote` box; `SaidText`/`messageParts` trims the blank lines around quotes. The
+stylesheet gives a quote a blank-line `margin-block-start` **before** the box (`:not(:first-child)`) and nothing
+after it, so a quote at the top of a message stays tight on both sides and a comment right under a quote keeps the
+transcript's normal paragraph gap.
 
 ## Add a new plugin to this repository
 
 1. `plugins/<short-name>/` with `plugin.json` (`"name": "roam-extras.<short-name>"`, version, title, description,
    icon, optional `requires`), `plugin.ts` (`export const <x>Plugin = plugin("roam-extras.<short-name>")`),
-   `messages.ts`, `web.tsx` (and `server.ts` if needed), tests.
+   `messages.ts` (when it has texts of its own), `web.tsx` (and `server.ts` if needed), tests.
 2. Root `package.json` already discovers `plugins/*`; no root change needed.
 3. `npm run format && npm run check && npm test && npm run test:page`.
 4. It appears as its own switch on Pi Roam's Plugins page, under the same source.
