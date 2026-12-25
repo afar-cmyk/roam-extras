@@ -1,0 +1,20 @@
+# Roam Extras
+
+> Add-ons for Pi Roam (the agentic OS by Earendil Inc.), one repository with several plugins under plugins/.
+
+## Plugins
+- roam-extras.projects-group (title: "Projects group", folder: plugins/projects-group/): a Projects group in the
+  coding rail. Creates native pi.coding.project workspaces from folders, groups conversations under them, folder
+  colours (personal mark roam-extras.projects-group.folder-color), per-project Settings modal (name, colour,
+  Session defaults as drafts), Archive, and Delete (default moves conversations to Global; checkbox deletes all).
+
+## Install
+pi-roam plugin install git:github.com/afar-cmyk/roam-extras
+
+## Docs
+- Human overview: README.md
+- Plugin guide: plugins/projects-group/README.md
+- Technical reference (extension points, native calls, visual rules): docs/how-it-works.md
+
+## Requirements
+Pi Roam with shipped plugins pi.coding and pi.sessions. Node 26.15.1+ for pi-roam CLI development.
