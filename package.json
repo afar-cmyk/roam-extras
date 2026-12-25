@@ -2,7 +2,7 @@
 	"name": "roam-extras",
 	"private": true,
 	"description": "Roam Extras: add-ons for the Pi Roam page, one plugin per folder under plugins/.",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"type": "module",
 	"engines": {
 		"node": ">=26.15.1"

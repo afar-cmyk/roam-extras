@@ -1,0 +1,29 @@
+/* The Quote button a text selection in an answer shows: a small floating control at the selection's end, in
+ * Elanor's popup look (surface, border, shadow); and the highlight a clicked quote leaves on the answer it quotes.
+ * Elanor's tokens only. */
+
+.anchor {
+	position: fixed;
+	z-index: 1000;
+	transform: translate(-100%, -100%);
+}
+
+.anchor[data-below] {
+	transform: translate(-100%, 0);
+}
+
+.button {
+	white-space: nowrap;
+	box-shadow: var(--semantic-shadow-popup);
+}
+
+::highlight(roam-extras-quote-selection) {
+	background-color: var(--semantic-color-background-fill-selected);
+	color: var(--semantic-color-text-primary);
+}
+
+/* A quote in a message goes back to the answer it quotes, so it reads as pressable (the transcript's own attribute,
+ * left as it is by the CSS modules: attribute selectors are not class names). */
+[data-transcript-quoted] {
+	cursor: pointer;
+}

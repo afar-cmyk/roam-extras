@@ -1,3 +1,11 @@
+## [0.3.0]
+
+### Added
+
+- `roam-extras.quote-selection`: quote just the part of an answer you select (with the native Quote button's
+  behaviour, including the quote chip), and click a quote in a message to go back to the answer it quotes and
+  highlight it.
+
 ## [0.2.0]
 
 ### Changed

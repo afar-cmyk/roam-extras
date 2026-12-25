@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "roam-extras.quote-selection",
+	"version": "0.1.0",
+	"title": "Quote selection",
+	"description": "Roam Extras: quote just the part of an answer you select, as native quote does, and jump back to it from the quote in the chat.",
+	"icon": "chat_bubble",
+	"requires": ["pi.transcript"]
+}

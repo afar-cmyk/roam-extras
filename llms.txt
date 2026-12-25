@@ -7,13 +7,16 @@
   coding rail. Creates native pi.coding.project workspaces from folders, groups conversations under them, folder
   colours (personal mark roam-extras.projects-group.folder-color), per-project Settings modal (name, colour,
   Session defaults as drafts), Archive, and Delete (default moves conversations to Global; checkbox deletes all).
+- roam-extras.quote-selection (title: "Quote selection", folder: plugins/quote-selection/): a Quote button over a text
+  selection in an agent's answer; quotes just the selection into the composer (native quote chip/blockquote behaviour)
+  and a click on a quote in a message scrolls to and highlights the answer it quotes.
 
 ## Install
 pi-roam plugin install git:github.com/afar-cmyk/roam-extras
 
 ## Docs
 - Human overview: README.md
-- Plugin guide: plugins/projects-group/README.md
+- Plugin guides: plugins/projects-group/README.md, plugins/quote-selection/README.md
 - Technical reference (extension points, native calls, visual rules): docs/how-it-works.md
 
 ## Requirements

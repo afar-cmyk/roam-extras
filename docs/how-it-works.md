@@ -83,6 +83,56 @@ plugins/projects-group/
 └─ test/names.test.ts
 ```
 
+## Plugin: quote-selection (`roam-extras.quote-selection`)
+
+### Extension points used
+
+- **`AttachDrop` replaced** (`Components` + `componentOf(AttachDrop, QuoteDropZone, { replaces: true })`, token from
+  `@earendil-works/pi-roam/v1/web/transcript`): every placed conversation view receives the composer's ref as
+  `to: RefObject<ComposerHandle | null>`. Our replacement is the transcript's own drop zone (files and mentions dragged
+  over a conversation, scrim, drop handling) with each zone registered in a `WeakMap<Element, RefObject<ComposerHandle>>`
+  by its `[data-attach-drop]` element. A selection finds its zone by walking up the DOM, then its composer's
+  `ComposerHandle.quote`.
+- **`pageHold(self, QuoteSelectionHold)`**: mounted for the page's life. Listens to `selectionchange` (and
+  `pointerup`), reads the selection `Range`, and shows a **Quote** button (Elanor `Button`, label from
+  `transcriptMessages` so it reads *Citar* in Spanish) in a body portal at the selection's end. A click on an
+  element carrying `[data-transcript-quoted]` (the `Message.Quote` the transcript's `SaidText` draws for a Markdown
+  blockquote in a person's message) jumps back to the answer it quotes.
+
+### How the pieces work
+
+| Piece | File | What it does |
+| --- | --- | --- |
+| Selection → Markdown | `selection.ts` | `selectedQuote(selection)`: requires both ends inside the same `[data-transcript-answer]`'s `[data-transcript-markdown]`; plain selections as trimmed text, selections whose ends are in the same `<pre>` as a fenced code block. `quoteKey(markdown)` is an FNV-1a hash used as the quote's key. |
+| Quote into composer | `quote-hold.tsx` | `composerOfZone(zone)?.quote({ kind: "answer", key: "selection:<hash>", markdown })`. Passing `kind: "answer"` is what gives the native behaviour: `quotedValue` puts a selection of at most 200 characters and 3 lines into the field as a `> …` blockquote, and a longer one as a `quote` chip (`id: quote:<key>`, so the same selection quoted twice keeps one chip); a sent chip becomes a blockquote in the user message. |
+| Quote → answer | `quotes.ts` + `text.ts` | `quoteSourceRange(quote, text)` looks in the answers before the message first (nearest first), then after it. In each `[data-transcript-markdown]`, `mappedText` rebuilds the text the way the chat showed it when the quote was written (whitespace runs and block boundaries collapsed to spaces; `<button>`, `aria-hidden`, the answer foot and SVG left out) with a map back to text-node offsets; a matching range is built from the map (the whole quote, else the longest word-aligned opening found). `scrollToRange` scrolls its block into view; `highlightRange` uses the CSS Custom Highlight API (`::highlight(roam-extras-quote-selection)` in `quote-hold.module.css`), cleared after 2.6 s; nothing shows where the API is missing. |
+| Drop zone | `attachments.tsx` | Copy of the transcript's `AttachDropZone` logic and messages (`dropFiles`, `dropMentions` via `transcriptMessages`), with a ref to the zone for `registerComposerZone`. |
+
+DOM attributes this plugin relies on (the transcript's, not its own): `data-transcript-answer` (the answer's
+`<article>`), `data-transcript-markdown` (`AnswerMarkdown`'s root), `data-transcript-user` (a message's
+`Message.Root`), `data-transcript-quoted` (a quote in a message) and `data-attach-drop` (the zone).
+
+### Files
+
+```text
+plugins/quote-selection/
+├─ plugin.json           manifest
+├─ plugin.ts             maker
+├─ web.tsx               page facet: replaces AttachDrop, pageHold
+├─ attachments.tsx       AttachDrop replacement (drop zone + composer ref)
+├─ attachments.module.css
+├─ composer.ts           zones by element → composer ref; composerOfZone()
+├─ selection.ts          Selection → Markdown quote, its zone, quoteKey
+├─ text.ts               answer DOM text mapping and quote range lookup
+├─ quotes.ts             quote element click → source range, scroll, highlight
+├─ quote-hold.tsx        page hold: Quote button + quote click handler
+├─ quote-hold.module.css
+└─ test/quote-selection.test.ts   DOM tests (jsdom)
+```
+
+Tests use jsdom (the `jsdom` devDependency) and a local `test/jsdom.d.ts` (no `@types/jsdom` is installed); run them
+with the Node bundled with Pi Roam (26.15.1+) if the system Node is older.
+
 ## Add a new plugin to this repository
 
 1. `plugins/<short-name>/` with `plugin.json` (`"name": "roam-extras.<short-name>"`, version, title, description,

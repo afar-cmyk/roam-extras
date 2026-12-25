@@ -1,0 +1,166 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { JSDOM } from "jsdom";
+import { quoteElementOf, quoteSourceRange } from "../quotes.ts";
+import { fenceFor, markdownOfSelection, quoteKey, selectedQuote } from "../selection.ts";
+import { collapse, findQuoteRange, findTextRange, mappedText } from "../text.ts";
+
+function dom(html: string): { document: Document } {
+	const page = new JSDOM(`<!doctype html><html><body>${html}</body></html>`);
+	return { document: page.window.document as unknown as Document };
+}
+
+function select(document: Document, startNode: Node, startOffset: number, endNode: Node, endOffset: number): Selection {
+	const range = document.createRange();
+	range.setStart(startNode, startOffset);
+	range.setEnd(endNode, endOffset);
+	const selection = document.defaultView!.getSelection()!;
+	selection.removeAllRanges();
+	selection.addRange(range);
+	return selection;
+}
+
+test("a selected text becomes a trimmed Markdown quote; code gets fenced", () => {
+	assert.equal(markdownOfSelection("  Hola mundo\n", false), "Hola mundo");
+	assert.equal(markdownOfSelection("  const a = 1;\n", true), "```\nconst a = 1;\n```");
+	// A code selection holding backticks gets a longer fence than any run in it.
+	assert.equal(fenceFor("a `b` c"), "```");
+	assert.equal(fenceFor("a ``` b"), "````");
+	assert.ok(markdownOfSelection("a ``` b", true).startsWith("````\n"));
+	assert.equal(markdownOfSelection("  ", false), "");
+});
+
+test("a selection quote's key is derived from its Markdown", () => {
+	assert.equal(quoteKey("hello"), quoteKey("hello"));
+	assert.notEqual(quoteKey("hello"), quoteKey("world"));
+	assert.match(quoteKey("hello"), /^selection:[0-9a-f]{8}$/);
+});
+
+test("an answer's DOM text is read as plain prose (blocks and breaks as spaces, controls left out)", () => {
+	const { document } = dom(
+		`<div data-transcript-markdown>
+			<p>Hello <b>world</b>!</p>
+			<p>Second line<br>of it</p>
+			<button>Copy</button>
+			<p aria-hidden="true">Hidden</p>
+			<p data-transcript-answer-foot=""><button>Quote</button></p>
+		</div>`,
+	);
+	const root = document.querySelector("[data-transcript-markdown]")!;
+	assert.equal(mappedText(root).text, "Hello world! Second line of it");
+	const found = findTextRange(root, "world! Second");
+	assert.ok(found);
+	assert.equal(collapse(found.toString()), "world! Second");
+	assert.equal(findTextRange(root, "Hidden"), null);
+	assert.equal(findTextRange(root, "Copy"), null);
+	assert.equal(findTextRange(root, "   "), null);
+});
+
+test("a quote finds its whole text in an answer, or the longest opening that rendered the same", () => {
+	const { document } = dom(
+		`<div data-transcript-markdown>
+			<p>The quick brown fox jumps over the lazy dog and more.</p>
+		</div>`,
+	);
+	const root = document.querySelector("[data-transcript-markdown]")!;
+	assert.equal(collapse(findQuoteRange(root, "  The   quick brown fox  ")?.toString() ?? ""), "The quick brown fox");
+	// Words the rendered answer dropped (here anything after the DOM text): the opening still highlights.
+	const shortened = dom(`<div data-transcript-markdown><p>The quick brown fox jumps over the lazy dog</p></div>`);
+	const shortenedRoot = shortened.document.querySelector("[data-transcript-markdown]")!;
+	assert.equal(
+		collapse(
+			findQuoteRange(shortenedRoot, "The quick brown fox jumps over the lazy dog and more.")?.toString() ?? "",
+		),
+		"The quick brown fox jumps over the lazy dog",
+	);
+	assert.equal(findQuoteRange(root, "not in the answer at all, no"), null);
+});
+
+test("selectedQuote reads a selection inside an answer: its Markdown, its zone; outside an answer it is null", () => {
+	const { document } = dom(`
+		<div data-attach-drop>
+			<article data-transcript-answer="final">
+				<div data-transcript-markdown><p>Hello <b>world</b> again</p></div>
+			</article>
+			<article data-transcript-answer="final">
+				<div data-transcript-markdown><pre><code>const x = 1;</code></pre></div>
+			</article>
+			<p data-outside="">outside the answers</p>
+		</div>
+	`);
+	const zone = document.querySelector("[data-attach-drop]")!;
+	const paragraph = document.querySelector("article p")!;
+	const bold = paragraph.querySelector("b")!;
+	const quote = selectedQuote(select(document, paragraph.firstChild!, 0, bold.firstChild!, 5));
+	assert.ok(quote);
+	assert.equal(quote?.markdown, "Hello world");
+	assert.equal(quote?.zone, zone);
+
+	const code = document.querySelector("pre code")!;
+	const codeQuote = selectedQuote(select(document, code.firstChild!, 0, code.firstChild!, 12));
+	assert.equal(codeQuote?.markdown, "```\nconst x = 1;\n```");
+
+	const outside = document.querySelector("[data-outside]")!;
+	assert.equal(selectedQuote(select(document, outside.firstChild!, 0, outside.firstChild!, 7)), null);
+});
+
+test("a selection across two answers is not quoted", () => {
+	const { document } = dom(`
+		<article data-transcript-answer="final"><div data-transcript-markdown><p>First answer</p></div></article>
+		<article data-transcript-answer="final"><div data-transcript-markdown><p>Second answer</p></div></article>
+	`);
+	const [first, second] = document.querySelectorAll("article p");
+	const selection = select(document, first!.firstChild!, 0, second!.firstChild!, 6);
+	assert.equal(selectedQuote(selection), null);
+});
+
+test("a clicked quote is found from an element or a text node inside it", () => {
+	const { document } = dom(`<blockquote data-transcript-quoted="">quoted words</blockquote><p>elsewhere</p>`);
+	const quote = document.querySelector("[data-transcript-quoted]")!;
+	assert.equal(quoteElementOf(quote), quote);
+	assert.equal(quoteElementOf(quote.firstChild), quote);
+	assert.equal(quoteElementOf(document.querySelector("p")), null);
+	assert.equal(quoteElementOf(document), null);
+	assert.equal(quoteElementOf(null), null);
+});
+
+test("a quote in a message finds the answer it quotes, the nearest answer before it first", () => {
+	const { document } = dom(`
+		<main>
+			<article data-transcript-answer="final"><div data-transcript-markdown><p>First answer about the server.</p></div></article>
+			<article data-transcript-answer="final"><div data-transcript-markdown><p>The file is there and more.</p></div></article>
+			<div data-transcript-user="own"><blockquote data-transcript-quoted="">The file is there</blockquote></div>
+			<article data-transcript-answer="final"><div data-transcript-markdown><p>Another answer after the message.</p></div></article>
+		</main>
+	`);
+	const articles = document.querySelectorAll("article");
+	const quote = document.querySelector("[data-transcript-quoted]")!;
+	const range = quoteSourceRange(quote, quote.textContent ?? "");
+	assert.ok(range);
+	assert.equal(range.toString(), "The file is there");
+	assert.equal((range.startContainer.parentElement as Element).closest("article"), articles[1]);
+});
+
+test("a quote matches the nearest earlier answer when the same words appear more than once", () => {
+	const { document } = dom(`
+		<main>
+			<article data-transcript-answer="final"><div data-transcript-markdown><p>The file is there.</p></div></article>
+			<article data-transcript-answer="final"><div data-transcript-markdown><p>The file is there.</p></div></article>
+			<div data-transcript-user="own"><blockquote data-transcript-quoted="">The file is there.</blockquote></div>
+		</main>
+	`);
+	const articles = document.querySelectorAll("article");
+	const quote = document.querySelector("[data-transcript-quoted]")!;
+	const range = quoteSourceRange(quote, quote.textContent ?? "");
+	assert.ok(range);
+	assert.equal((range.startContainer.parentElement as Element).closest("article"), articles[1]);
+});
+
+test("a quote no loaded answer holds finds nothing", () => {
+	const { document } = dom(`
+		<article data-transcript-answer="final"><div data-transcript-markdown><p>Some answer text.</p></div></article>
+		<div data-transcript-user="own"><blockquote data-transcript-quoted="">not there</blockquote></div>
+	`);
+	const quote = document.querySelector("[data-transcript-quoted]")!;
+	assert.equal(quoteSourceRange(quote, quote.textContent ?? ""), null);
+});
