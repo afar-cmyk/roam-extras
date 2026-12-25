@@ -143,7 +143,8 @@ plugins/quote-selection/
 
 Tests use jsdom (the `jsdom` devDependency) and a local `test/jsdom.d.ts` (no `@types/jsdom` is installed); run them
 with the Node bundled with Pi Roam (26.15.1+) if the system Node is older (Node 24.7 fails to load jsdom under the
-test register).
+test register). The README screenshot is `docs/quote-selection.png`, a real English capture from the owner's Pi UI
+(a selected sentence with the floating Quote button and the quote chip with a draft reply in the composer).
 
 The transcript's message rendering is not ours to change: a sent quote chip becomes a Markdown blockquote and the
 transcript draws it as a `Message.Quote` box; `SaidText`/`messageParts` trims the blank lines around quotes. The

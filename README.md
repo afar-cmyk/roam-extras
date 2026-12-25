@@ -37,6 +37,10 @@ A **Projects** group in the coding rail, between *Archive* and *Global*.
 
 Quote just the part of an answer you select, and jump back to it from the quote.
 
+![Roam Extras: Quote selection in Pi Roam — a selected sentence in an answer with the floating Quote button, and the quote chip with a draft reply in the composer](docs/quote-selection.png)
+
+*Real screenshot of Pi Roam with Roam Extras: the sentence "Deploy to one region as a canary." selected in an agent's answer, the floating **Quote** button at its end, and the **Quoted response** chip with a draft reply in the composer.*
+
 - **Quote a selection** — select text in the agent's answer, or in a run's **Steps** view (a thought, a note, a
   call's opened output), and a **Quote** button appears beside it. It quotes only the selected text into the
   conversation's composer as Pi Roam's quote chip (`Quoted response: …`), of every length, which removes with
