@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "roam-extras.projects-group",
+	"version": "0.2.0",
+	"title": "Projects group",
+	"description": "Roam Extras: a Projects group in the coding rail. Create projects from folders and start conversations in them.",
+	"icon": "folder",
+	"requires": ["pi.coding", "pi.sessions"]
+}

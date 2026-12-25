@@ -1,0 +1,969 @@
+/* The replaced rail's own rules: the frame around the sections, and the rows and notes this plugin draws itself (the
+ * built-in rows drawn through RailRowView carry their own). The rail's measurements come from the coding app's frame
+ * (--rail-inset, --rail-row-start, --rail-row-end); --rail-step and --rail-depth are defined here as the built-in rail
+ * defines them, so rows at every depth indent alike. Elanor's tokens only. */
+
+.rail {
+	padding-inline: var(--rail-inset, 0px);
+	--rail-step: calc(var(--semantic-dimension-size-icon) + var(--semantic-dimension-space-control-gap-large));
+	--rail-group-gap: calc(var(--semantic-dimension-space-gap-small) + var(--semantic-dimension-space-gap-x-small));
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.controls {
+	--semantic-color-background-fill-ghost-hover: var(--semantic-color-background-fill-ghost-neutral-hover);
+	--semantic-color-background-fill-ghost-active: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.actions {
+	gap: 0;
+}
+
+.actions:empty {
+	display: none;
+}
+
+.actions [data-icon-start] {
+	justify-content: flex-start;
+	gap: var(--semantic-dimension-space-control-gap-large);
+	min-inline-size: 0;
+	padding-inline-start: var(--rail-row-start);
+	color: var(--semantic-color-text-secondary);
+}
+
+.newAction {
+	flex: 1;
+	background: transparent;
+}
+
+.newAction:focus-visible {
+	outline: none;
+}
+
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+.section:empty {
+	display: none;
+}
+
+.sectionTitle {
+	color: var(--semantic-color-text-secondary);
+}
+
+.things {
+	gap: 0;
+	padding-block-end: 0;
+}
+
+.things:has(> .groupLabel) {
+	margin-block-start: var(--rail-group-gap);
+}
+
+.groupLabel {
+	color: var(--semantic-color-text-secondary);
+	display: flex;
+	align-items: center;
+	min-block-size: var(--semantic-dimension-size-medium);
+	padding-inline: var(--rail-row-start) var(--rail-row-end);
+}
+
+/* A row's line, the grid the built-in rows use: its lead (a fold or an icon), its name, its end. */
+.line {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) fit-content(40%);
+	align-items: center;
+	column-gap: var(--semantic-dimension-space-control-gap-large);
+	min-inline-size: 0;
+	min-block-size: var(--semantic-dimension-size-medium);
+	padding-inline-end: var(--rail-row-end);
+	border-radius: var(--semantic-dimension-radius-small);
+}
+
+.line:has(> :is(.lead, .foldLead)) {
+	grid-template-columns: var(--semantic-dimension-size-icon) minmax(0, 1fr) fit-content(40%);
+}
+
+@media (width < 48rem) {
+	.line,
+	.actions [data-icon-start] {
+		min-block-size: var(--semantic-dimension-size-large);
+	}
+}
+
+@media (hover: hover) {
+	.line:not(.inert):hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.line:has([data-active]),
+.actions > [data-icon-start][aria-pressed="true"] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.line:has(> :is(.link, .restoreLine):focus-visible) {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+.line .link {
+	position: static;
+	justify-self: start;
+	inline-size: auto;
+	max-inline-size: 100%;
+	padding: 0;
+	background: transparent;
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.line .link[aria-current="page"] {
+	font-weight: var(--semantic-font-weight-ui-selected);
+}
+
+.line :is(.link, .restoreLine):focus-visible {
+	outline: none;
+}
+
+.line :is(.link, .restoreLine)::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+
+.line :is(button:not(.restoreLine), input, [role="button"], .end a),
+.line .link > * {
+	position: relative;
+	z-index: 1;
+}
+
+.lead {
+	display: inline-flex;
+	justify-self: center;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--semantic-dimension-size-icon);
+	block-size: var(--semantic-dimension-size-icon);
+	color: var(--semantic-color-icon-secondary);
+}
+
+.lead > svg,
+.leadIcon > svg,
+.chevron > svg {
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+.foldLead {
+	justify-self: center;
+	color: var(--semantic-color-icon-secondary);
+}
+
+@media (width < 48rem) {
+	.foldLead::after {
+		content: "";
+		position: absolute;
+		inset-block: calc((var(--semantic-dimension-size-small) - var(--semantic-dimension-size-large)) / 2);
+		inset-inline: calc((var(--semantic-dimension-size-small) - var(--semantic-dimension-size-x-large)) / 2);
+	}
+}
+
+.leadIcon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--semantic-dimension-size-icon);
+	block-size: var(--semantic-dimension-size-icon);
+}
+
+.chevron {
+	display: none;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--semantic-dimension-size-icon);
+	block-size: var(--semantic-dimension-size-icon);
+	color: var(--semantic-color-icon-secondary);
+	transition: rotate var(--semantic-transition-movement-disclosure);
+}
+
+[aria-expanded="false"] > .chevron,
+[aria-expanded="false"] .foldEnd > .chevron {
+	rotate: -90deg;
+}
+
+.foldLead:focus-visible > .chevron {
+	display: inline-flex;
+}
+
+.foldLead:focus-visible > .leadIcon {
+	display: none;
+}
+
+@media (hover: hover) {
+	.line:hover .foldLead > .leadIcon {
+		display: none;
+	}
+
+	.line:hover .foldLead > .chevron {
+		display: inline-flex;
+	}
+}
+
+@media (hover: none) {
+	.foldLead > .leadIcon {
+		display: none;
+	}
+
+	.foldLead > .chevron {
+		display: inline-flex;
+	}
+}
+
+/* A line that folds the rows below it: one button over the whole line, its count and caret at its end. */
+.foldLine {
+	inline-size: 100%;
+	padding-block: 0;
+	color: var(--semantic-color-text-secondary);
+	text-align: start;
+}
+
+.foldEnd {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+@media (width < 48rem) {
+	.foldEnd {
+		margin-inline-end: calc(
+			(var(--semantic-dimension-size-x-large) - var(--semantic-dimension-size-icon)) /
+			2 -
+			var(--rail-row-end)
+		);
+	}
+}
+
+.foldEnd > .chevron {
+	display: inline-flex;
+}
+
+.foldButton {
+	justify-content: flex-start;
+	color: var(--semantic-color-text-secondary);
+}
+
+.name {
+	display: block;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.meta {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	font-variant-numeric: tabular-nums;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* A label or a note in the tree is a row's height on a phone too. */
+.quiet {
+	display: flex;
+	align-items: center;
+	min-block-size: var(--semantic-dimension-size-medium);
+	padding-inline-end: var(--rail-row-end);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+:is(.line, .quiet) {
+	padding-inline-start: calc(var(--rail-row-start) + var(--rail-depth, 0) * var(--rail-step, 0px));
+}
+
+.quiet.sessionNote {
+	padding-inline-start: calc(var(--rail-row-start) + (var(--rail-depth, 0) + 1) * var(--rail-step, 0px));
+	color: color-mix(in oklab, var(--semantic-color-text-secondary) 88%, var(--semantic-color-background-canvas));
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+@media (width < 48rem) {
+	:is(.groupLabel, .quiet) {
+		min-block-size: var(--semantic-dimension-size-large);
+	}
+}
+
+.inert {
+	color: var(--semantic-color-text-secondary);
+}
+
+/* A project's "+" button at its row's end: a compact ghost button in the row's end column. */
+.plus {
+	flex: none;
+	justify-self: end;
+	color: var(--semantic-color-icon-secondary);
+}
+
+/* "+ New project" and an archived row's restore: a button in the row's name column, quiet as the rows around it. */
+.rowButton {
+	justify-self: start;
+	padding: 0;
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.rowButton:focus-visible {
+	outline: none;
+}
+
+.restoreLine {
+	position: static;
+	justify-self: stretch;
+	justify-content: flex-start;
+	padding: 0;
+	background: transparent;
+	text-align: start;
+}
+
+.archivedText {
+	display: flex;
+	align-items: baseline;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	min-inline-size: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+/* The sheet's fields and its submit line. */
+.sheet {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+
+.sheetActions {
+	display: flex;
+	justify-content: flex-end;
+}
+
+/* The name field of the new project's sheet: a plain inline field at its row's end, with no line or ring of its own
+ * (not at rest, not while typing), so its text sits level with the row's label. It grows with what is typed up to the
+ * width the rail shows of a name (about 21 characters); longer, while not focused it shows the start with an ellipsis,
+ * as the rail does. */
+.nameField {
+	field-sizing: content;
+	inline-size: auto;
+	min-inline-size: 6ch;
+	max-inline-size: 21ch;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	outline: none;
+	background: transparent;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	text-align: end;
+	text-overflow: ellipsis;
+}
+
+.nameField:not(:focus) {
+	overflow: hidden;
+	text-align: start;
+	white-space: nowrap;
+}
+
+.nameField:focus,
+.nameField:focus-visible {
+	border: 0;
+	outline: none;
+	box-shadow: none;
+}
+
+/* The folder row's control: the origin as a pill of its own (quieter than the path), the folder path after it, and a ›
+ * saying another folder can be picked. Both press the hidden built-in picker for the same page. */
+.folderControl {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+
+.folderChoose,
+.sourcePill,
+.folderPathButton {
+	margin: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+	font-family: inherit;
+}
+
+.folderChoose:focus-visible,
+.sourcePill:focus-visible,
+.folderPathButton:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
+	outline-offset: var(--semantic-dimension-border-width-focus-ring);
+}
+
+.folderChoose {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	min-inline-size: 0;
+	padding: 0;
+}
+
+.folderPath {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+/* No folder chosen yet: the words are a placeholder, quieter than a chosen path. */
+.folderPlaceholder {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: color-mix(in oklab, var(--semantic-color-text-secondary) 88%, var(--semantic-color-background-canvas));
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.sourcePill {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	padding-block: var(--semantic-dimension-space-padding-xx-small);
+	padding-inline: var(--semantic-dimension-space-padding-medium);
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-medium);
+	opacity: 0.75;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	white-space: nowrap;
+}
+
+.sourcePill:is(:hover, :focus-visible) {
+	opacity: 1;
+}
+
+.folderPathButton {
+	flex: 0 1 auto;
+	min-inline-size: 0;
+	overflow: hidden;
+	padding: 0;
+	text-align: end;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.folderChevron {
+	flex: none;
+	inline-size: var(--semantic-dimension-size-icon);
+	block-size: var(--semantic-dimension-size-icon);
+	color: var(--semantic-color-icon-secondary);
+}
+
+/* The built-in folder picker kept out of sight (its page is opened by the row's own controls): no room taken, no tab
+ * stop, its press still working. */
+.pickerProxy {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	visibility: hidden;
+	pointer-events: none;
+}
+
+/* The Projects group: its header row (the name a fold button, then the new-project icon and the fold caret, the
+ * official icon button), then its projects or the note that there are none. */
+.projectsGroup {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	margin-block-start: var(--rail-group-gap);
+}
+
+.projectsHeader {
+	display: flex;
+	align-items: center;
+}
+
+.projectsToggle {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	min-inline-size: 0;
+	min-block-size: var(--semantic-dimension-size-medium);
+	padding-block: 0;
+	padding-inline: var(--rail-row-start) var(--semantic-dimension-space-gap-x-small);
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-label);
+	text-align: start;
+	cursor: pointer;
+}
+
+.projectsToggle:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+@media (hover: hover) {
+	.projectsToggle:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.projectsLabel {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* The projects under the group's header sit a touch lower, so their icons do not crowd the header's + and caret. */
+.projectsChildren {
+	margin-block-start: var(--semantic-dimension-space-gap-x-small);
+}
+
+.projectsActions,
+.projectActions {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	padding-inline-end: var(--rail-row-end);
+}
+
+/* A project's row: its folder icon, its name (the fold button), the "+" and the fold caret at its end. */
+.projectRow {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-control-gap-large);
+	min-inline-size: 0;
+	min-block-size: var(--semantic-dimension-size-medium);
+	padding-inline-start: calc(var(--rail-row-start) + var(--rail-depth, 0) * var(--rail-step, 0px));
+	border-radius: var(--semantic-dimension-radius-small);
+}
+
+@media (width < 48rem) {
+	.projectRow,
+	.projectsToggle {
+		min-block-size: var(--semantic-dimension-size-large);
+	}
+}
+
+@media (hover: hover) {
+	.projectRow:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.projectIcon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--semantic-dimension-size-icon);
+	block-size: var(--semantic-dimension-size-icon);
+	color: var(--semantic-color-icon-secondary);
+}
+
+.projectIcon > svg {
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+.projectName {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	min-inline-size: 0;
+	min-block-size: var(--semantic-dimension-size-medium);
+	padding: 0;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	text-align: start;
+	cursor: pointer;
+}
+
+.projectName:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+/* Our fold caret: the official compact icon button, its caret turning from ▾ (open) to › (folded). */
+.foldChevron > svg {
+	transition: rotate var(--semantic-transition-movement-disclosure);
+}
+
+.foldChevron[aria-expanded="false"] > svg {
+	rotate: -90deg;
+}
+
+/* "No projects yet": quiet as the Archive's note, where a project's name starts. */
+.projectsEmpty {
+	display: flex;
+	align-items: center;
+	margin-block-start: var(--semantic-dimension-space-gap-x-small);
+	min-block-size: var(--semantic-dimension-size-medium);
+	padding-inline-start: calc(var(--rail-row-start) + var(--rail-step, 0px));
+	padding-inline-end: var(--rail-row-end);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+@media (width < 48rem) {
+	.projectsToggle {
+		min-block-size: var(--semantic-dimension-size-large);
+	}
+}
+
+/* A project's folder icon is its color button: no extra box of its own, the icon inside keeps its column. */
+.projectFolder {
+	flex: none;
+}
+
+/* The folder color grid: a small popover with swatches, five to a row (no names shown). */
+.colorPopup {
+	padding: var(--semantic-dimension-space-gap-x-small);
+}
+
+.colorGrid {
+	display: grid;
+	grid-template-columns: repeat(5, auto);
+	gap: var(--semantic-dimension-space-gap-xx-small);
+}
+
+.colorButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 28px;
+	block-size: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: transparent;
+	cursor: pointer;
+}
+
+@media (hover: hover) {
+	.colorButton:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.colorButton:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+/* The chosen one: its own color rings the swatch. */
+.colorButton[aria-pressed="true"] {
+	box-shadow: inset 0 0 0 2px currentColor;
+}
+
+/* A color of the folder's palette: a dot in the color it names. */
+.colorSwatch {
+	display: inline-block;
+	inline-size: 14px;
+	block-size: 14px;
+	border-radius: var(--semantic-dimension-radius-full);
+	background: currentColor;
+}
+
+/* On a device with a hovering pointer, the "+" actions stay out of sight until the group's header or a project's row is
+ * pointed at, focused, or has a popup open: then they show at once, and linger a moment (350 ms) when the pointer
+ * leaves. The carets stay visible always: they give immediate feedback and mark where a row ends. Touch screens (no
+ * hover) show the "+" always. They keep their room, so nothing moves, and stay reachable by the keyboard and
+ * assistive technology. */
+@media (hover: hover) and (width >= 48rem) {
+	.reveal {
+		opacity: 0;
+		transition: opacity var(--semantic-transition-feedback-duration, 150ms) ease-out 0.35s;
+	}
+
+	.projectsHeader:is(:hover, :focus-within, :has([data-popup-open])) .reveal,
+	.projectRow:is(:hover, :focus-within, :has([data-popup-open])) .reveal {
+		opacity: 1;
+		transition-delay: 0s;
+	}
+}
+
+/* A project's conversations (and only theirs: Global's keep their names as Pi Roam shows them) stop at about 26
+ * characters (about "Es mi primera vez usando Pi"), so the ellipsis comes before the long tail and the row keeps room
+ * to breathe. The full name stays in the page for assistive technology. */
+[data-projects-under="project"] [data-projects-item-of="session"] [data-coding-row] [data-coding-row-name] {
+	display: block;
+	max-inline-size: 20.8ch;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* "Show N more" / "Show less" under a place's conversations: a full-width quiet button whose label (the words and a
+ * caret at their end, down to show more and up to show less) is centred between two very faint rules, so it reads as a
+ * way to see more and not as another conversation. Still quieter than the conversation names, starting where their
+ * names start. */
+.moreSessions {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	inline-size: 100%;
+	min-block-size: var(--semantic-dimension-size-medium);
+	padding-block: 0;
+	padding-inline-end: var(--rail-row-end);
+	padding-inline-start: calc(var(--rail-row-start) + var(--rail-depth, 0) * var(--rail-step, 0px));
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: color-mix(in oklab, var(--semantic-color-text-secondary) 50%, var(--semantic-color-background-canvas));
+	font: var(--semantic-typography-ui-secondary);
+	cursor: pointer;
+}
+
+.moreSessions::before,
+.moreSessions::after {
+	content: "";
+	flex: 1;
+	block-size: var(--semantic-dimension-border-width-small);
+	background: color-mix(in oklab, var(--semantic-color-border-secondary) 30%, transparent);
+}
+
+.moreSessionsLabel {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	white-space: nowrap;
+}
+
+.moreSessionsChevron {
+	flex: none;
+	inline-size: calc(var(--semantic-dimension-size-icon-small) * 4 / 3);
+	block-size: calc(var(--semantic-dimension-size-icon-small) * 4 / 3);
+	color: var(--semantic-color-icon-secondary);
+	transition: rotate var(--semantic-transition-movement-disclosure);
+}
+
+/* The caret points down to show more, and turns up once they are all shown (a press folds them back). */
+.moreSessions[aria-expanded="true"] .moreSessionsChevron {
+	rotate: 180deg;
+}
+
+@media (hover: hover) {
+	.moreSessions:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+		color: var(--semantic-color-text-secondary);
+	}
+}
+
+.moreSessions:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: 0;
+}
+
+@media (width < 48rem) {
+	.moreSessions {
+		min-block-size: var(--semantic-dimension-size-large);
+	}
+}
+
+/* A project's children sit a touch below the project's row, as the projects sit below the group's header, so the rows
+ * do not touch each other. */
+[data-projects-under="project"] {
+	margin-block-start: var(--semantic-dimension-space-gap-x-small);
+}
+
+/* "Show N more" sits a little closer to the last conversation above it (half of the list's gap). */
+.moreSessionsItem {
+	margin-block-start: calc(-1 * var(--semantic-dimension-space-gap-x-small));
+}
+
+/* A project is a container, not the destination: on a device with a hovering pointer, its whole row (folder icon and
+ * its color, name, "+" and caret) sits a little back while it is not being interacted with (hovered, focused, or with
+ * its color popup open), so the conversations under it carry the visual weight. Touch screens show it whole. */
+@media (hover: hover) and (width >= 48rem) {
+	.projectRow {
+		opacity: 0.4;
+		transition: opacity var(--semantic-transition-feedback-duration, 150ms) ease-out;
+	}
+
+	.projectRow:is(:hover, :focus-within, :has([data-popup-open])) {
+		opacity: 1;
+	}
+}
+
+/* The Delete item of a project's menu: the danger colour, its icon too. */
+.menuDanger,
+.menuDanger svg {
+	color: var(--semantic-color-text-negative);
+}
+
+/* The project's settings modal: the sheet's frame look (40rem wide, at most 85dvh tall) with its own head: the
+ * project's name as a heading with the pencil button beside it (the press starts editing and selects the whole name),
+ * and the close button at the end. */
+.settingsModal {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-medium);
+	inline-size: min(40rem, 100%);
+	max-block-size: 85dvh;
+}
+
+.settingsHead {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.settingsBody {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-medium);
+	min-block-size: 0;
+	overflow: auto;
+}
+
+.srOnly {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.projectTitle {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	min-inline-size: 0;
+}
+
+.projectTitleText {
+	min-inline-size: 0;
+	overflow: hidden;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-heading-app-5);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.projectTitleField {
+	field-sizing: content;
+	inline-size: auto;
+	min-inline-size: 4ch;
+	max-inline-size: 100%;
+	padding: 0;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	outline: none;
+	background: transparent;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-heading-app-5);
+}
+
+.projectTitleField:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: var(--semantic-dimension-border-width-focus-halo);
+}
+
+.settingsHead .projectTitlePencil {
+	flex: none;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.settingsHead .projectTitlePencil:hover {
+	color: var(--semantic-color-text-primary);
+}
+
+/* The settings sheet's Cancel and Save: Cancel first, Save at its end. */
+.sheetActions {
+	justify-content: flex-end;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+/* The color swatches in the project settings modal keep clear of the row's divider lines above and below. */
+.settingsBody .colorGrid {
+	padding-block: var(--semantic-dimension-space-gap-small);
+}
+
+/* The Session defaults inside the project settings: the note and the rows beneath it grouped in one quiet box, so it
+ * is clear the note speaks of those rows. The native note is hidden and this note draws its words with room to
+ * breathe (an info line, the rows it explains right under it). */
+.defaultsBlock {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: var(--semantic-dimension-space-padding-small) var(--semantic-dimension-space-padding-medium);
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: var(--semantic-color-background-fill-ghost-neutral);
+}
+
+.defaultsNote {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	text-align: center;
+}
+
+.defaultsNoteText {
+	min-inline-size: 0;
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	font-style: italic;
+	line-height: 1.45;
+	text-align: center;
+	text-wrap: pretty;
+}
+
+/* The rows inside the block draw their last separator under the last row ("Compartida…"); inside the grouped box
+ * that line is left out (the box's own edge closes the block). */
+.defaultsBlock ul {
+	border-block-end: 0;
+}
+
+/* The settings sheet's foot: Archive and Delete on the start, Cancel and Save on the end; they wrap apart on narrow
+ * sheets. */
+.settingsFooter {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding-block-start: var(--semantic-dimension-space-padding-small);
+	border-block-start: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
