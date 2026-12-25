@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
 import { composerForQuote, quoteInComposer, registerComposerZone } from "../composer.ts";
+import { quoteSelectionPlugin } from "../plugin.ts";
+import { pluginTexts } from "../plugin-texts.ts";
 import { quoteChipHostOf, quoteChipLabel, quoteElementOf, quoteRangeInScope, quoteSourceRange } from "../quotes.ts";
 import { fenceFor, markdownOfSelection, quoteKey, quoteLabel, selectedQuote } from "../selection.ts";
 import { collapse, findQuoteRange, findTextRange, mappedText } from "../text.ts";
@@ -83,6 +85,18 @@ test("a long selection quote uses the composer's own quote (which makes its chip
 	quoteInComposer(byLines, selectionQuote(lines, "one"));
 	assert.equal(lineCalls[0]?.kind, "quote");
 	assert.deepEqual(lineCalls[0]?.value, { kind: "answer", key: quoteKey(lines), markdown: lines });
+});
+
+test("the plugin's title and description are given in every non-English language Pi Roam speaks", () => {
+	assert.deepEqual(
+		pluginTexts.map((entry) => entry.locale).sort(),
+		["de", "es", "fr", "ja", "ko", "zh-Hans", "zh-Hant"].sort(),
+	);
+	for (const entry of pluginTexts) {
+		const words = entry.plugins[quoteSelectionPlugin.name];
+		assert.ok(words?.title && words.title.length > 0, `${entry.locale}: title`);
+		assert.ok(words?.description && words.description.length > 0, `${entry.locale}: description`);
+	}
 });
 
 test("a selection quote's key is derived from its Markdown", () => {

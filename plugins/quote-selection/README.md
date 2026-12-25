@@ -19,6 +19,10 @@ it from the quote in the chat. Part of the [Roam Extras](../../README.md) reposi
 - **Unchanged** — the built-in Quote button on each answer, drag-and-drop files/mentions onto a conversation, and
   everything else of the transcript keep their native behaviour.
 
+All its texts follow Pi Roam's page language — the button and quote chip come from the transcript's translated
+catalog, and the plugin's own title and description in the **Plugins** page have their seven translations (English is
+the manifest's).
+
 Requires Pi Roam's shipped `pi.transcript` plugin (and the coding app it lives in). Turn the plugin off on Pi Roam's
 **Plugins** page to get the stock transcript back.
 
