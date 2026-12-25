@@ -8,8 +8,9 @@ it from the quote in the chat. Part of the [Roam Extras](../../README.md) reposi
   as Pi Roam's own quote chip (`Quoted response: …`), of every length: click it, select it or remove it with
   Backspace as any other chip, and it becomes a quote in the sent message. A selection inside a code block is quoted
   as a fenced code block.
-- **Back to the source** — press a quote in a chat message to scroll to the words it quotes in the answer above and
-  highlight them for a moment. Works for Pi Roam's own whole-answer quotes too.
+- **Back to the source** — press a quote in a chat message, or the quote chip in the composer while you write, to
+  scroll to the words it quotes in the answer and highlight them for a moment. Works for Pi Roam's own whole-answer
+  quotes too.
 - **Unchanged** — the built-in Quote button on each answer, drag-and-drop files/mentions onto a conversation, and
   everything else of the transcript keep their native behaviour.
 

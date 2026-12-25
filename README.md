@@ -41,8 +41,9 @@ Quote just the part of an answer you select, and jump back to it from the quote.
   selected text into the composer as Pi Roam's quote chip (`Quoted response: …`), of every length, which removes
   with Backspace and becomes a quote in the sent message. A selection inside a code block is quoted as a fenced code
   block.
-- **Back to the source** — click a quote in a chat message to scroll to the words it quotes in the answer above and
-  highlight them for a moment (the built-in whole-answer quotes do this too).
+- **Back to the source** — click a quote in a chat message, or the quote chip in the composer while writing, to
+  scroll to the words it quotes in the answer and highlight them for a moment (the built-in whole-answer quotes do
+  this too).
 
 ---
 

@@ -19,6 +19,24 @@ export function quoteElementOf(target: EventTarget | null): HTMLElement | null {
 	return (elementOf(node)?.closest("[data-transcript-quoted]") as HTMLElement | null) ?? null;
 }
 
+/**
+ * The composer's quote chip host (`[data-chip-id]` around a `[data-chip-kind="quote"]` chip) a click landed in, if
+ * any: clicking the quote chip while writing goes back to the answer it quotes too. Other chips (mentions, pastes,
+ * uploads) are left alone.
+ */
+export function quoteChipHostOf(target: EventTarget | null): HTMLElement | null {
+	const node = target as Node | null;
+	if (node === null || typeof node.nodeType !== "number") return null;
+	const host = elementOf(node)?.closest<HTMLElement>("[data-chip-id]") ?? null;
+	if (host === null || host.querySelector('[data-chip-kind="quote"]') === null) return null;
+	return host;
+}
+
+/** A quote chip's label as the composer draws it: the words inside its `<q>`, without the "Quoted response:" lead. */
+export function quoteChipLabel(host: Element): string {
+	return host.querySelector("q")?.textContent ?? "";
+}
+
 /** Whether `a` stands before `b` in the document. */
 function isBefore(a: Element, b: Element): boolean {
 	return (a.compareDocumentPosition(b) & DOCUMENT_POSITION_FOLLOWING) !== 0;
@@ -51,6 +69,19 @@ export function quoteSourceRange(quote: Element, quoteText: string): Range | nul
 function rangeInAnswer(answer: Element, quoteText: string): Range | null {
 	const markdown = answer.querySelector<HTMLElement>("[data-transcript-markdown]");
 	return markdown === null ? null : findQuoteRange(markdown, quoteText);
+}
+
+/**
+ * The range in `scope`'s answers that `text` quotes, latest answer first (a quote chip in the composer points at an
+ * answer of its own conversation, and that answer is most often one of the last ones).
+ */
+export function quoteRangeAmongAnswers(scope: ParentNode, text: string): Range | null {
+	const answers = Array.from(scope.querySelectorAll<HTMLElement>("[data-transcript-answer]")).reverse();
+	for (const answer of answers) {
+		const range = rangeInAnswer(answer, text);
+		if (range !== null) return range;
+	}
+	return null;
 }
 
 /** Scrolls the place `range` covers to the middle of its scroller (no smooth scroll when the reader asked for less). */
@@ -86,6 +117,15 @@ export function highlightRange(range: Range): void {
 /** Scrolls to and highlights the answer `quote` quotes; false when nothing matched it. */
 export function jumpToQuote(quote: Element, quoteText: string): boolean {
 	const range = quoteSourceRange(quote, quoteText);
+	if (range === null) return false;
+	scrollToRange(range);
+	highlightRange(range);
+	return true;
+}
+
+/** Scrolls to and highlights the answer `text` quotes among `scope`'s answers; false when nothing matched it. */
+export function jumpToQuoteText(scope: ParentNode, text: string): boolean {
+	const range = quoteRangeAmongAnswers(scope, text);
 	if (range === null) return false;
 	scrollToRange(range);
 	highlightRange(range);

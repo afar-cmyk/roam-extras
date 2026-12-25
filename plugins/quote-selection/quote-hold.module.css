@@ -13,15 +13,21 @@
 	transform: translate(-100%, 0);
 }
 
-/* Over the Elanor Button's own hierarchy rules (same fill variables, filled surface and a popup shadow). */
+/* Over the Elanor Button's own hierarchy rules: same fill variables, filled surface, a moderate rounded corner
+ * (not the pill of a fully rounded control), compact padding and type, and a popup shadow. */
 .anchor .button[data-hierarchy="secondary"][data-semantic="neutral"] {
 	--button-fill: var(--semantic-color-background-fill-secondary);
 	--button-fill-hover: var(--semantic-color-background-fill-secondary-hover);
 	--button-fill-active: var(--semantic-color-background-fill-secondary-active);
+	--semantic-dimension-size-icon: var(--semantic-dimension-size-icon-small);
+	padding-block: calc(var(--semantic-dimension-space-control-padding-block-small) / 2);
+	padding-inline: var(--semantic-dimension-space-control-padding-inline-x-small);
+	border-radius: var(--semantic-dimension-radius-medium);
 	box-shadow:
 		var(--semantic-shadow-popup),
 		inset 0 0 0 var(--semantic-dimension-border-width-default) var(--semantic-color-border-primary);
 	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
 }
 
 ::highlight(roam-extras-quote-selection) {
@@ -29,8 +35,10 @@
 	color: var(--semantic-color-text-primary);
 }
 
-/* A quote in a message goes back to the answer it quotes, so it reads as pressable (the transcript's own attribute,
- * left as it is by the CSS modules: attribute selectors are not class names). */
-[data-transcript-quoted] {
+/* A quote in a message, or a quote chip while writing, goes back to the answer it quotes, so it reads as pressable
+ * (the transcript's and the composer's own attributes, left as they are by the CSS modules: attribute selectors are
+ * not class names). */
+[data-transcript-quoted],
+[data-chip-kind="quote"] {
 	cursor: pointer;
 }

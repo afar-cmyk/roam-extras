@@ -3,7 +3,8 @@
 ### Added
 
 - `roam-extras.quote-selection`: quote just the part of an answer you select into Pi Roam's quote chip (always a
-  chip, of every length) and click a quote in a message to go back to the answer it quotes and highlight it.
+  chip, of every length), and click a quote in a message or the composer's quote chip to go back to the answer it
+  quotes and highlight it.
 
 ## [0.2.0]
 

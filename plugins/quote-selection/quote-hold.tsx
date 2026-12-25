@@ -8,7 +8,7 @@ import { createPortal, ReplyIcon, useMessages } from "@earendil-works/pi-roam/v1
 import { useCallback, useEffect, useRef, useState } from "react";
 import { composerOfZone, quoteInComposer } from "./composer.ts";
 import styles from "./quote-hold.module.css";
-import { jumpToQuote, quoteElementOf } from "./quotes.ts";
+import { jumpToQuote, jumpToQuoteText, quoteChipHostOf, quoteChipLabel, quoteElementOf } from "./quotes.ts";
 import { rangeRect, type SelectedQuote, selectedQuote } from "./selection.ts";
 
 /** Where the Quote button goes: beside `quote`, anchored at its selection's end (above it when there is room). */
@@ -81,14 +81,22 @@ export function QuoteSelectionHold() {
 		};
 	}, []);
 
-	// A click on a quote in a message goes back to the answer's words it quotes.
+	// A click on a quote in a message, or on the quote chip in the composer while writing, goes back to the answer's
+	// words it quotes.
 	useEffect(() => {
 		const onClick = (event: MouseEvent): void => {
-			const selection = window.getSelection();
-			if (selection !== null && !selection.isCollapsed) return;
 			const quote = quoteElementOf(event.target);
-			if (quote === null) return;
-			jumpToQuote(quote, quote.textContent ?? "");
+			if (quote !== null) {
+				const selection = window.getSelection();
+				if (selection !== null && !selection.isCollapsed) return;
+				jumpToQuote(quote, quote.textContent ?? "");
+				return;
+			}
+			const chip = quoteChipHostOf(event.target);
+			if (chip === null) return;
+			const text = quoteChipLabel(chip);
+			if (text.trim() === "") return;
+			jumpToQuoteText(chip.closest("[data-attach-drop]") ?? chip.ownerDocument, text);
 		};
 		document.addEventListener("click", onClick);
 		return () => document.removeEventListener("click", onClick);

@@ -97,9 +97,13 @@ plugins/projects-group/
   `pointerup`), reads the selection `Range`, and shows a **Quote** button (Elanor `Button`, label from
   `transcriptMessages` so it reads *Citar* in Spanish) in a body portal at the selection's end. Its CSS raises the
   `--button-fill*` variables over the Elanor secondary button's ghost fill (with the surface, an inset border and
-  the popup shadow) so it is an opaque pill over the selection. A click on an element carrying
-  `[data-transcript-quoted]` (the `Message.Quote` the transcript's `SaidText` draws for a Markdown blockquote in a
-  person's message) jumps back to the answer it quotes.
+  the popup shadow) so it is an opaque pill over the selection; compact type and padding and a medium corner
+  radius make it small without being a full pill. A click on an element carrying `[data-transcript-quoted]` (the
+  `Message.Quote` the transcript's `SaidText` draws for a Markdown blockquote in a person's message) jumps back to the
+  answer it quotes. A click on a composer quote chip — the editor's `[data-chip-id]` around a
+  `[data-chip-kind="quote"]` host (Elanor's composer view keeps the chip object's id there) — reads the label from its
+  `<q>` and searches the answers of the same `[data-attach-drop]` conversation, latest first. Other chip kinds
+  (mentions, pastes, uploads) are left alone.
 
 ### How the pieces work
 
@@ -107,7 +111,7 @@ plugins/projects-group/
 | --- | --- | --- |
 | Selection → Markdown | `selection.ts` | `selectedQuote(selection)`: requires both ends inside the same `[data-transcript-answer]`'s `[data-transcript-markdown]`; plain selections as trimmed text, selections whose ends are in the same `<pre>` as a fenced code block. `quoteKey(markdown)` is an FNV-1a hash used as the quote's key. |
 | Quote into composer | `composer.ts`, `quote-hold.tsx` | `quoteInComposer(composer, quote)`. The transcript's `quotedValue` puts a quote of at most 200 characters and 3 lines into the field as a `> …` blockquote and only a longer one as a `quote` chip. So a selection longer than that rule calls `composer.quote({ kind: "answer", key: "selection:<hash>", markdown })` (the native chip, deduplicated by its key); a shorter selection does not go through `quote` at all: it is inserted with `composer.insert([chip, "\n"])`, the same `{ kind: "quote", id, label, text }` chip shape the transcript's `chips.tsx` renders, stores and turns into a blockquote on send (`ComposerSegment`'s type omits it; the runtime accepts it as the composer's own quote chip does). Either way the composer shows the `Quoted response: …` chip; Backspace selects/removes it; sent, it becomes a blockquote in the user message (`Message.Quote`, `data-transcript-quoted`), which is what the click-to-jump handler matches. |
-| Quote → answer | `quotes.ts` + `text.ts` | `quoteSourceRange(quote, text)` looks in the answers before the message first (nearest first), then after it. In each `[data-transcript-markdown]`, `mappedText` rebuilds the text the way the chat showed it when the quote was written (whitespace runs and block boundaries collapsed to spaces; `<button>`, `aria-hidden`, the answer foot and SVG left out) with a map back to text-node offsets; a matching range is built from the map (the whole quote, else the longest word-aligned opening found). `scrollToRange` scrolls its block into view; `highlightRange` uses the CSS Custom Highlight API (`::highlight(roam-extras-quote-selection)` in `quote-hold.module.css`), cleared after 2.6 s; nothing shows where the API is missing. |
+| Quote → answer | `quotes.ts` + `text.ts` | `quoteSourceRange(quote, text)` looks in the answers before the message first (nearest first), then after it; `quoteRangeAmongAnswers(scope, text)` (the composer's quote chip) looks in the answers of its `[data-attach-drop]` zone, latest first. In each `[data-transcript-markdown]`, `mappedText` rebuilds the text the way the chat showed it when the quote was written (whitespace runs and block boundaries collapsed to spaces; `<button>`, `aria-hidden`, the answer foot and SVG left out) with a map back to text-node offsets; a matching range is built from the map (the whole quote, else the longest word-aligned opening found). `scrollToRange` scrolls its block into view; `highlightRange` uses the CSS Custom Highlight API (`::highlight(roam-extras-quote-selection)` in `quote-hold.module.css`), cleared after 2.6 s; nothing shows where the API is missing. |
 | Drop zone | `attachments.tsx` | Copy of the transcript's `AttachDropZone` logic and messages (`dropFiles`, `dropMentions` via `transcriptMessages`), with a ref to the zone for `registerComposerZone`. |
 
 DOM attributes this plugin relies on (the transcript's, not its own): `data-transcript-answer` (the answer's

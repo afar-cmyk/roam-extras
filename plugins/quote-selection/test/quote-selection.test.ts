@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
 import { quoteInComposer } from "../composer.ts";
-import { quoteElementOf, quoteSourceRange } from "../quotes.ts";
+import {
+	quoteChipHostOf,
+	quoteChipLabel,
+	quoteElementOf,
+	quoteRangeAmongAnswers,
+	quoteSourceRange,
+} from "../quotes.ts";
 import { fenceFor, markdownOfSelection, quoteKey, quoteLabel, selectedQuote } from "../selection.ts";
 import { collapse, findQuoteRange, findTextRange, mappedText } from "../text.ts";
 
@@ -209,6 +215,41 @@ test("a quote matches the nearest earlier answer when the same words appear more
 	const range = quoteSourceRange(quote, quote.textContent ?? "");
 	assert.ok(range);
 	assert.equal((range.startContainer.parentElement as Element).closest("article"), articles[1]);
+});
+
+test("a click on a quote chip in the composer finds its host and label; other chips are left alone", () => {
+	const { document } = dom(`
+		<span data-chip-id="quote:selection:123:abc">
+			<span data-chip-kind="quote"><q>hello <span>world</span></q></span>
+		</span>
+		<span data-chip-id="upload:1"><span data-chip-kind="upload">Upload image.png</span></span>
+	`);
+	const host = document.querySelector("[data-chip-id]")!;
+	assert.equal(quoteChipHostOf(host.querySelector("q")), host);
+	assert.equal(quoteChipHostOf(host.querySelector("q span")), host);
+	assert.equal(quoteChipLabel(host), "hello world");
+	assert.equal(quoteChipHostOf(document.querySelector('[data-chip-id="upload:1"]')), null);
+	assert.equal(quoteChipHostOf(document.body), null);
+	assert.equal(quoteChipHostOf(null), null);
+});
+
+test("a quote chip in the composer finds its answer in its own conversation, latest answer first", () => {
+	const { document } = dom(`
+		<div data-attach-drop="zone-1">
+			<article data-transcript-answer="final"><div data-transcript-markdown><p>The file is there.</p></div></article>
+			<article data-transcript-answer="final"><div data-transcript-markdown><p>Another answer.</p></div></article>
+			<article data-transcript-answer="final"><div data-transcript-markdown><p>The file is there.</p></div></article>
+		</div>
+		<div data-attach-drop="zone-2">
+			<article data-transcript-answer="final"><div data-transcript-markdown><p>Another conversation.</p></div></article>
+		</div>
+	`);
+	const zone = document.querySelector('[data-attach-drop="zone-1"]')!;
+	const articles = zone.querySelectorAll("article");
+	const range = quoteRangeAmongAnswers(zone, "The file is there");
+	assert.ok(range);
+	assert.equal((range.startContainer.parentElement as Element).closest("article"), articles[2]);
+	assert.equal(quoteRangeAmongAnswers(zone, "Another conversation"), null);
 });
 
 test("a quote no loaded answer holds finds nothing", () => {
