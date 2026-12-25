@@ -10,7 +10,7 @@ Pi Roam plugins are plain ESM TypeScript/TSX source — no build step. A plugin 
 - `plugin.json` — manifest (name, version, title, description, icon, `requires`);
 - `plugin.ts` — `plugin("<name>")`, the maker of every name the plugin declares;
 - facets by filename — `web.tsx` (page), `server.ts` (server), `worker.ts` (session worker);
-- `messages.ts` — every text people read (en + es);
+- `messages.ts` — every text people read, one catalog per language Pi Roam's page speaks (`en`, `es`, `de`, `fr`, `ja`, `ko`, `zh-Hans`, `zh-Hant`; English first defines the keys and falls back);
 - `README.md` / `CHANGELOG.md` / `docs/` / `test/`.
 
 The repository is one plugin source with several plugins: root `package.json` has
@@ -72,7 +72,7 @@ changes the mark namespace, so previously picked colours stop showing.
 plugins/projects-group/
 ├─ plugin.json        manifest
 ├─ plugin.ts          maker + FolderColor mark declaration
-├─ messages.ts        texts (en + es)
+├─ messages.ts        texts in every language Pi's page speaks (en first, fallback)
 ├─ web.tsx            page facet: replaces RailView
 ├─ rail.tsx           rail frame: + New, registered sections, PlacesTree
 ├─ places.tsx         custom tree: conversations, Archive, Projects group, Global things
