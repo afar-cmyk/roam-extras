@@ -5,11 +5,33 @@
 export type SelectedQuote = {
 	/** The selected text as Markdown (plain text, or a fenced block when the selection is inside code). */
 	readonly markdown: string;
+	/** The quote chip's label: the selected words on one line, cut short (as the composer's quote chip shows them). */
+	readonly label: string;
 	/** A copy of the selection range, to place the Quote button beside it. */
 	readonly range: Range;
 	/** The conversation's drop zone (`[data-attach-drop]`): the composer's way in. */
 	readonly zone: Element | null;
 };
+
+/** A quote chip's label holds this many characters at most (as the transcript's own quote chips: `LABEL_CHARACTERS`). */
+const LABEL_CHARACTERS = 200;
+
+/** `text` cut after `max` code points, with "…", never inside a surrogate pair. */
+function cut(text: string, max: number): string {
+	let end = 0;
+	let count = 0;
+	for (const point of text) {
+		if (count === max) return `${text.slice(0, end)}…`;
+		end += point.length;
+		count += 1;
+	}
+	return text;
+}
+
+/** A selection's label for its quote chip: its words on one line, cut short. */
+export function quoteLabel(text: string): string {
+	return cut(text.replace(/\s+/g, " ").trim(), LABEL_CHARACTERS);
+}
 
 const ELEMENT_NODE = 1;
 
@@ -75,7 +97,12 @@ export function selectedQuote(selection: Selection | null): SelectedQuote | null
 	if (answer === null || answer !== end.closest("[data-transcript-answer]")) return null;
 	const markdown = markdownOfSelection(text, sameCodeBlock(range) !== null);
 	if (markdown === "") return null;
-	return { markdown, range: range.cloneRange(), zone: zoneOf(range.commonAncestorContainer) };
+	return {
+		markdown,
+		label: quoteLabel(text),
+		range: range.cloneRange(),
+		zone: zoneOf(range.commonAncestorContainer),
+	};
 }
 
 /** The selection's box in the viewport (all zero where the environment lays no text out, as a test DOM). */

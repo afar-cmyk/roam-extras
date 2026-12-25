@@ -1,6 +1,7 @@
-/* The Quote button a text selection in an answer shows: a small floating control at the selection's end, in
- * Elanor's popup look (surface, border, shadow); and the highlight a clicked quote leaves on the answer it quotes.
- * Elanor's tokens only. */
+/* The Quote button a text selection in an answer shows: a small floating control at the selection's end, on an
+ * opaque pill with a border and shadow so it never gets lost over selected text (the transcript raises these rules'
+ * values over the Elanor button's ghost fill, which is nearly transparent); and the highlight a clicked quote leaves
+ * on the answer it quotes. Elanor's tokens only. */
 
 .anchor {
 	position: fixed;
@@ -12,9 +13,15 @@
 	transform: translate(-100%, 0);
 }
 
-.button {
-	white-space: nowrap;
-	box-shadow: var(--semantic-shadow-popup);
+/* Over the Elanor Button's own hierarchy rules (same fill variables, filled surface and a popup shadow). */
+.anchor .button[data-hierarchy="secondary"][data-semantic="neutral"] {
+	--button-fill: var(--semantic-color-background-fill-secondary);
+	--button-fill-hover: var(--semantic-color-background-fill-secondary-hover);
+	--button-fill-active: var(--semantic-color-background-fill-secondary-active);
+	box-shadow:
+		var(--semantic-shadow-popup),
+		inset 0 0 0 var(--semantic-dimension-border-width-default) var(--semantic-color-border-primary);
+	color: var(--semantic-color-text-primary);
 }
 
 ::highlight(roam-extras-quote-selection) {

@@ -3,10 +3,11 @@
 Roam Extras add-on (`roam-extras.quote-selection`): quote just the part of an answer you selected, and jump back to
 it from the quote in the chat. Part of the [Roam Extras](../../README.md) repository.
 
-- **Quote a selection** — select text inside an agent's answer and a small **Quote** button appears beside it. Pressing
-  it quotes only the selected text into the composer, the same way Pi Roam's own Quote button quotes a whole answer:
-  short selections go in as a Markdown quote, longer ones as a quote chip (`Quoted response: …`). A selection inside a
-  code block is quoted as a fenced code block.
+- **Quote a selection** — select text inside an agent's answer and a small **Quote** button appears beside it, on
+  an opaque pill so it stays visible over the selection. Pressing it quotes only the selected text into the composer
+  as Pi Roam's own quote chip (`Quoted response: …`), of every length: click it, select it or remove it with
+  Backspace as any other chip, and it becomes a quote in the sent message. A selection inside a code block is quoted
+  as a fenced code block.
 - **Back to the source** — press a quote in a chat message to scroll to the words it quotes in the answer above and
   highlight them for a moment. Works for Pi Roam's own whole-answer quotes too.
 - **Unchanged** — the built-in Quote button on each answer, drag-and-drop files/mentions onto a conversation, and

@@ -6,10 +6,10 @@ import { Button } from "@earendil-works/elanor-react";
 import { messages as transcriptMessages } from "@earendil-works/pi-roam/v1/transcript";
 import { createPortal, ReplyIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { composerOfZone } from "./composer.ts";
+import { composerOfZone, quoteInComposer } from "./composer.ts";
 import styles from "./quote-hold.module.css";
 import { jumpToQuote, quoteElementOf } from "./quotes.ts";
-import { quoteKey, rangeRect, type SelectedQuote, selectedQuote } from "./selection.ts";
+import { rangeRect, type SelectedQuote, selectedQuote } from "./selection.ts";
 
 /** Where the Quote button goes: beside `quote`, anchored at its selection's end (above it when there is room). */
 type Placed = {
@@ -96,8 +96,8 @@ export function QuoteSelectionHold() {
 
 	const quote = useCallback(() => {
 		if (shown !== null) {
-			const { markdown, zone } = shown.quote;
-			composerOfZone(zone)?.quote({ kind: "answer", key: quoteKey(markdown), markdown });
+			const composer = composerOfZone(shown.quote.zone);
+			if (composer !== null) quoteInComposer(composer, shown.quote);
 		}
 		setShown(null);
 	}, [shown]);

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
+import { quoteInComposer } from "../composer.ts";
 import { quoteElementOf, quoteSourceRange } from "../quotes.ts";
-import { fenceFor, markdownOfSelection, quoteKey, selectedQuote } from "../selection.ts";
+import { fenceFor, markdownOfSelection, quoteKey, quoteLabel, selectedQuote } from "../selection.ts";
 import { collapse, findQuoteRange, findTextRange, mappedText } from "../text.ts";
 
 function dom(html: string): { document: Document } {
@@ -28,6 +29,60 @@ test("a selected text becomes a trimmed Markdown quote; code gets fenced", () =>
 	assert.equal(fenceFor("a ``` b"), "````");
 	assert.ok(markdownOfSelection("a ``` b", true).startsWith("````\n"));
 	assert.equal(markdownOfSelection("  ", false), "");
+});
+
+test("a quote chip's label is the selected words on one line, cut at 200 characters", () => {
+	assert.equal(quoteLabel("  hello\n   world "), "hello world");
+	assert.equal(quoteLabel("a".repeat(200)), "a".repeat(200));
+	assert.equal(quoteLabel("a".repeat(201)), `${"a".repeat(200)}…`);
+	assert.equal(quoteLabel("😀".repeat(201)), `${"😀".repeat(200)}…`);
+});
+
+type Composer = Parameters<typeof quoteInComposer>[0];
+type Quote = Parameters<typeof quoteInComposer>[1];
+
+function fakeComposer(): { composer: Composer; calls: { kind: string; value: unknown }[] } {
+	const calls: { kind: string; value: unknown }[] = [];
+	const composer = {
+		quote: (value: unknown) => calls.push({ kind: "quote", value }),
+		insert: (value: unknown) => calls.push({ kind: "insert", value }),
+		fill: (value: unknown) => calls.push({ kind: "fill", value }),
+	} as unknown as Composer;
+	return { composer, calls };
+}
+
+function selectionQuote(markdown: string, label = markdown): Quote {
+	return { markdown, label, range: {} as Range, zone: null };
+}
+
+test("a short selection quote goes in as the composer's quote chip, never as loose text", () => {
+	const { composer, calls } = fakeComposer();
+	quoteInComposer(composer, selectionQuote("hello world"));
+	assert.equal(calls.length, 1);
+	assert.equal(calls[0]?.kind, "insert");
+	const segments = calls[0]?.value as unknown[];
+	assert.equal(segments.length, 2);
+	const chip = segments[0] as { kind: string; id: string; label: string; text: string };
+	assert.equal(chip.kind, "quote");
+	assert.match(chip.id, /^quote:selection:[0-9a-f]{8}:/);
+	assert.equal(chip.label, "hello world");
+	assert.equal(chip.text, "hello world");
+	assert.equal(segments[1], "\n");
+});
+
+test("a long selection quote uses the composer's own quote (which makes its chip)", () => {
+	const { composer, calls } = fakeComposer();
+	const long = "x".repeat(201);
+	quoteInComposer(composer, selectionQuote(long, "x"));
+	assert.equal(calls.length, 1);
+	assert.equal(calls[0]?.kind, "quote");
+	assert.deepEqual(calls[0]?.value, { kind: "answer", key: quoteKey(long), markdown: long });
+
+	const { composer: byLines, calls: lineCalls } = fakeComposer();
+	const lines = "one\ntwo\nthree\nfour";
+	quoteInComposer(byLines, selectionQuote(lines, "one"));
+	assert.equal(lineCalls[0]?.kind, "quote");
+	assert.deepEqual(lineCalls[0]?.value, { kind: "answer", key: quoteKey(lines), markdown: lines });
 });
 
 test("a selection quote's key is derived from its Markdown", () => {

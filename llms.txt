@@ -8,8 +8,8 @@
   colours (personal mark roam-extras.projects-group.folder-color), per-project Settings modal (name, colour,
   Session defaults as drafts), Archive, and Delete (default moves conversations to Global; checkbox deletes all).
 - roam-extras.quote-selection (title: "Quote selection", folder: plugins/quote-selection/): a Quote button over a text
-  selection in an agent's answer; quotes just the selection into the composer (native quote chip/blockquote behaviour)
-  and a click on a quote in a message scrolls to and highlights the answer it quotes.
+  selection in an agent's answer; quotes just the selection into the composer as Pi Roam's quote chip (always a chip,
+  of every length) and a click on a quote in a message scrolls to and highlights the answer it quotes.
 
 ## Install
 pi-roam plugin install git:github.com/afar-cmyk/roam-extras
